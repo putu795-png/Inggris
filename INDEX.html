@@ -1,0 +1,2245 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Body - Media Pembelajaran Interaktif Kelas III SD</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Fredoka & Nunito (ramah anak, bulat, mudah dibaca) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Font Awesome untuk ikon pendukung -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- Canvas Confetti untuk perayaan menang -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Fredoka', 'sans-serif'],
+            sans: ['Nunito', 'sans-serif'],
+          },
+          colors: {
+            skyBg: '#E0F4FF',
+            sunYellow: '#FFD93D',
+            leafGreen: '#6BCB77',
+            coralOrange: '#FF6B6B',
+            royalBlue: '#3A86FF',
+            purpleFun: '#8338EC',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: linear-gradient(180deg, #E0F4FF 0%, #F4F9FF 50%, #FFFDF5 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .font-fredoka {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    /* Animasi mengambang halus */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+    .animate-float {
+      animation: floatSlow 3.5s ease-in-out infinite;
+    }
+
+    /* Animasi anak berlari */
+    @keyframes runBounce {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      25% { transform: translateY(-6px) rotate(2deg); }
+      75% { transform: translateY(-4px) rotate(-2deg); }
+    }
+    .animate-run {
+      animation: runBounce 0.7s ease-in-out infinite;
+    }
+
+    /* Animasi gelombang angin lari */
+    @keyframes windDash {
+      0% { stroke-dashoffset: 40; opacity: 0.9; }
+      100% { stroke-dashoffset: 0; opacity: 0.2; }
+    }
+    .wind-line {
+      stroke-dasharray: 20 20;
+      animation: windDash 0.8s linear infinite;
+    }
+
+    /* Tombol 3D Playful */
+    .btn-3d {
+      transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.18);
+    }
+    .btn-3d:active {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.18);
+    }
+
+    /* Kartu Interaktif */
+    .card-bouncy {
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+    }
+    .card-bouncy:hover {
+      transform: translateY(-5px) scale(1.02);
+    }
+
+    /* Pin Hotspot pada karakter tubuh */
+    .body-pin {
+      cursor: pointer;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform-origin: center;
+      transform-box: fill-box;
+    }
+    .body-pin:hover, .body-pin.active-pin {
+      transform: scale(1.22);
+    }
+
+    /* Kartu Memori Flip */
+    .memory-card {
+      perspective: 1000px;
+    }
+    .memory-inner {
+      transition: transform 0.5s;
+      transform-style: preserve-3d;
+    }
+    .memory-card.flipped .memory-inner,
+    .memory-card.matched .memory-inner {
+      transform: rotateY(180deg);
+    }
+    .memory-front, .memory-back {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .memory-back {
+      transform: rotateY(180deg);
+    }
+
+    /* Scrollbar ramah anak */
+    ::-webkit-scrollbar {
+      width: 10px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #E0F4FF;
+      border-radius: 10px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #60A5FA;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body class="text-slate-800 selection:bg-yellow-300 selection:text-slate-900">
+
+  <!-- Toast / Message Box Pengganti Alert -->
+  <div id="toast-box" class="fixed top-20 right-4 z-50 transform translate-x-full opacity-0 transition-all duration-300 pointer-events-none max-w-sm">
+    <div id="toast-content" class="bg-white border-4 border-sky-400 rounded-2xl shadow-xl p-4 flex items-center gap-3">
+      <div id="toast-icon" class="text-3xl">🌟</div>
+      <div>
+        <h4 id="toast-title" class="font-fredoka font-bold text-slate-800 text-base">Hebat!</h4>
+        <p id="toast-msg" class="text-sm text-slate-600 font-semibold">Pesan notifikasi.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header & Navigasi Utama -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b-4 border-sky-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
+        <!-- Logo & Identitas RPP -->
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('home')">
+            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-white text-2xl shadow-md border-2 border-white">
+              🧒
+            </div>
+            <div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="bg-sky-100 text-sky-700 text-xs font-extrabold px-2.5 py-0.5 rounded-full">Kelas III SD • Fase B</span>
+                <span class="hidden sm:inline-block bg-emerald-100 text-emerald-700 text-xs font-extrabold px-2.5 py-0.5 rounded-full">Pertemuan 15</span>
+                <span class="bg-amber-100 text-amber-900 text-xs font-extrabold px-2.5 py-0.5 rounded-full border border-amber-300">👩‍🏫 Ni Putu Eka Partiwi, S.Pt</span>
+              </div>
+              <h1 class="font-fredoka text-lg sm:text-xl font-bold text-slate-800 leading-tight mt-0.5">
+                Chapter 4: <span class="text-royalBlue">My Body</span> <span class="hidden md:inline text-xs font-sans font-bold text-slate-500">• SD Negeri 1 Pupuan Sawah</span>
+              </h1>
+            </div>
+          </div>
+
+          <!-- Tombol Info Guru / RPP -->
+          <button onclick="toggleRppModal()" class="lg:hidden bg-amber-100 hover:bg-amber-200 text-amber-800 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 border-2 border-amber-300">
+            <i class="fa-solid fa-circle-info"></i> Info RPP
+          </button>
+        </div>
+
+        <!-- Menu Tab Navigasi -->
+        <nav class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-1 lg:pb-0 no-scrollbar" aria-label="Menu Utama">
+          <button onclick="switchTab('home')" id="tab-home" class="nav-btn active-nav flex items-center gap-1.5 px-3.5 py-2 rounded-2xl font-fredoka font-semibold text-sm whitespace-nowrap transition-all bg-royalBlue text-white shadow-md">
+            <span>🏠</span> Beranda
+          </button>
+          <button onclick="switchTab('tp')" id="tab-tp" class="nav-btn flex items-center gap-1.5 px-3.5 py-2 rounded-2xl font-fredoka font-semibold text-sm whitespace-nowrap transition-all bg-sky-50 hover:bg-sky-100 text-slate-700">
+            <span>🎯</span> Tujuan (TP)
+          </button>
+          <button onclick="switchTab('materi')" id="tab-materi" class="nav-btn flex items-center gap-1.5 px-3.5 py-2 rounded-2xl font-fredoka font-semibold text-sm whitespace-nowrap transition-all bg-sky-50 hover:bg-sky-100 text-slate-700">
+            <span>📚</span> Materi
+          </button>
+          <button onclick="switchTab('quiz')" id="tab-quiz" class="nav-btn flex items-center gap-1.5 px-3.5 py-2 rounded-2xl font-fredoka font-semibold text-sm whitespace-nowrap transition-all bg-sky-50 hover:bg-sky-100 text-slate-700">
+            <span>📝</span> Quiz & LKPD
+          </button>
+          <button onclick="switchTab('game')" id="tab-game" class="nav-btn flex items-center gap-1.5 px-3.5 py-2 rounded-2xl font-fredoka font-semibold text-sm whitespace-nowrap transition-all bg-sky-50 hover:bg-sky-100 text-slate-700">
+            <span>🎮</span> Game
+          </button>
+          <button onclick="switchTab('refleksi')" id="tab-refleksi" class="nav-btn flex items-center gap-1.5 px-3.5 py-2 rounded-2xl font-fredoka font-semibold text-sm whitespace-nowrap transition-all bg-sky-50 hover:bg-sky-100 text-slate-700">
+            <span>🌟</span> Exit Ticket
+          </button>
+          <button onclick="toggleRppModal()" class="hidden lg:flex items-center gap-1.5 px-3 py-2 rounded-2xl font-bold text-xs bg-amber-100 hover:bg-amber-200 text-amber-800 border-2 border-amber-300 ml-1">
+            <i class="fa-solid fa-school"></i> Info RPP
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- Konten Utama -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 py-6 pb-20">
+
+    <!-- =========================================================
+         1. TAB BERANDA / APERSEPSI (LET'S GET READY)
+         ========================================================= -->
+    <section id="sec-home" class="tab-section space-y-6">
+      <!-- Banner Identitas Guru & Satuan Pendidikan -->
+      <div class="bg-white rounded-3xl border-4 border-sky-300 px-5 py-4 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-amber-100 border-2 border-amber-300 flex items-center justify-center text-2xl shrink-0">
+            👩‍🏫
+          </div>
+          <div>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-royalBlue bg-sky-50 px-2.5 py-0.5 rounded-full border border-sky-200">
+              Identitas Penyusun & Guru Pengampu
+            </span>
+            <h2 class="font-fredoka text-lg sm:text-xl font-bold text-slate-800 mt-0.5">
+              Ni Putu Eka Partiwi, S.Pt
+            </h2>
+            <p class="text-xs sm:text-sm font-bold text-slate-600">
+              <i class="fa-solid fa-school text-amber-500 mr-1"></i> SD Negeri 1 Pupuan Sawah • Fase B / Kelas III / Semester 1 (TP 2027–2028)
+            </p>
+          </div>
+        </div>
+        <button onclick="toggleRppModal()" class="btn-3d bg-amber-100 hover:bg-amber-200 text-amber-900 font-fredoka font-bold text-xs sm:text-sm px-4 py-2.5 rounded-2xl border-2 border-amber-300 self-start sm:self-center">
+          <i class="fa-solid fa-file-lines mr-1"></i> Detail Modul RPP
+        </button>
+      </div>
+
+      <!-- Banner Utama -->
+      <div class="bg-white rounded-3xl border-4 border-amber-300 shadow-xl overflow-hidden">
+        <div class="bg-gradient-to-r from-sky-400 via-blue-500 to-indigo-500 px-6 py-4 text-white flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="bg-yellow-300 text-slate-900 font-fredoka font-bold px-3 py-1 rounded-full text-xs sm:text-sm uppercase tracking-wide">
+              Let's Get Ready! • Apersepsi
+            </span>
+            <span class="text-xs sm:text-sm font-bold text-sky-100">SD Negeri 1 Pupuan Sawah • Ni Putu Eka Partiwi, S.Pt</span>
+          </div>
+          <button onclick="speakText('Chapter four. My Body. Parts of Body. Let us get ready!')" class="bg-white/20 hover:bg-white/30 text-white px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition">
+            <i class="fa-solid fa-volume-high"></i> Dengarkan Judul
+          </button>
+        </div>
+
+        <div class="p-5 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <!-- Kolom Kiri: Ilustrasi SVG Anak Berlari di Taman -->
+          <div class="lg:col-span-6">
+            <div class="relative bg-gradient-to-b from-sky-200 via-sky-100 to-emerald-100 rounded-3xl border-4 border-yellow-300 p-4 shadow-inner overflow-hidden">
+              <div class="text-center mb-1">
+                <span class="font-fredoka text-2xl sm:text-3xl font-extrabold text-blue-950 tracking-tight">Running</span>
+                <span class="block font-fredoka text-lg sm:text-xl font-bold text-coralOrange -mt-1">Berlari</span>
+              </div>
+
+              <!-- Custom SVG Ilustrasi Anak Berlari Ceria di Taman -->
+              <svg viewBox="0 0 500 320" class="w-full h-auto rounded-2xl" role="img" aria-label="Ilustrasi anak sedang berlari di taman">
+                <!-- Langit & Awan -->
+                <circle cx="435" cy="52" r="28" fill="#FFD93D" opacity="0.9"/>
+                <g fill="#FFFFFF" opacity="0.85">
+                  <circle cx="95" cy="55" r="20"/>
+                  <circle cx="118" cy="50" r="25"/>
+                  <circle cx="142" cy="57" r="18"/>
+                  <circle cx="330" cy="70" r="18"/>
+                  <circle cx="352" cy="65" r="22"/>
+                  <circle cx="374" cy="72" r="16"/>
+                </g>
+
+                <!-- Bukit & Rumput Hijau -->
+                <path d="M0,210 Q130,165 260,205 T500,190 L500,320 L0,320 Z" fill="#8CE99A"/>
+                <path d="M0,225 Q180,205 340,225 T500,215 L500,320 L0,320 Z" fill="#69DB7C"/>
+
+                <!-- Jalan Setapak Taman -->
+                <path d="M10,320 C120,275 240,260 350,245 C420,235 465,225 500,220 L500,245 C460,255 410,270 330,290 C250,310 190,320 140,320 Z" fill="#FFE8A3" stroke="#F59F00" stroke-width="2"/>
+
+                <!-- Pohon di Kiri -->
+                <rect x="52" y="155" width="16" height="65" rx="4" fill="#8D5524"/>
+                <circle cx="60" cy="135" r="34" fill="#51CF66"/>
+                <circle cx="40" cy="148" r="24" fill="#40C057"/>
+                <circle cx="80" cy="148" r="24" fill="#69DB7C"/>
+
+                <!-- Semak & Bunga di Kanan -->
+                <circle cx="430" cy="195" r="25" fill="#40C057"/>
+                <circle cx="460" cy="200" r="20" fill="#51CF66"/>
+                <circle cx="425" cy="265" r="6" fill="#FF6B6B"/>
+                <circle cx="425" cy="265" r="2.5" fill="#FFD93D"/>
+                <circle cx="455" cy="278" r="6" fill="#FFFFFF"/>
+                <circle cx="455" cy="278" r="2.5" fill="#FFD93D"/>
+
+                <!-- Garis Angin Gerakan Berlari -->
+                <g stroke="#339AF0" stroke-width="3.5" stroke-linecap="round" fill="none">
+                  <path d="M125,165 Q155,165 180,158" class="wind-line"/>
+                  <path d="M115,182 Q150,182 178,175" class="wind-line"/>
+                  <path d="M125,198 Q155,198 182,191" class="wind-line"/>
+                </g>
+
+                <!-- Bayangan di tanah -->
+                <ellipse cx="255" cy="292" rx="58" ry="10" fill="#2B8A3E" opacity="0.25"/>
+
+                <!-- Karakter Anak Berlari (Animasi Bounce) -->
+                <g class="animate-run">
+                  <!-- Kaki Belakang (Kiri) -->
+                  <path d="M235,225 L205,245 L182,222" stroke="#F8C291" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                  <!-- Sepatu Belakang -->
+                  <rect x="166" y="206" width="24" height="14" rx="7" transform="rotate(-35 178 213)" fill="#1C7ED6"/>
+                  <path d="M165,213 L183,202" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+
+                  <!-- Kaki Depan (Kanan) -->
+                  <path d="M258,225 L278,255 L292,282" stroke="#F8C291" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                  <!-- Sepatu Depan -->
+                  <rect x="284" y="274" width="30" height="15" rx="7" transform="rotate(-15 298 281)" fill="#1C7ED6"/>
+                  <path d="M286,286 L313,280" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+
+                  <!-- Celana Pendek Biru Tua -->
+                  <path d="M225,195 L268,195 L274,230 L252,232 L246,215 L234,230 L215,222 Z" fill="#1864AB"/>
+                  <line x1="264" y1="198" x2="269" y2="228" stroke="#FFFFFF" stroke-width="2.5"/>
+
+                  <!-- Lengan Belakang -->
+                  <path d="M225,155 L198,175 L210,196" stroke="#F8C291" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                  <circle cx="212" cy="198" r="8" fill="#F8C291"/>
+
+                  <!-- Kaos Biru Cerah -->
+                  <path d="M225,148 L266,148 L272,198 L222,198 Z" rx="10" fill="#4DABF7"/>
+                  <!-- Lengan Kaos -->
+                  <path d="M225,150 L208,166 L218,176 L230,162 Z" fill="#339AF0"/>
+                  <path d="M264,150 L282,165 L272,176 L260,162 Z" fill="#339AF0"/>
+
+                  <!-- Lengan Depan -->
+                  <path d="M268,158 L294,174 L302,152" stroke="#F8C291" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                  <circle cx="302" cy="148" r="8" fill="#F8C291"/>
+
+                  <!-- Leher -->
+                  <rect x="240" y="135" width="14" height="16" rx="5" fill="#F8C291"/>
+
+                  <!-- Kepala -->
+                  <circle cx="250" cy="108" r="34" fill="#F8C291"/>
+                  <!-- Telinga -->
+                  <circle cx="216" cy="112" r="8" fill="#F8C291"/>
+                  <circle cx="216" cy="112" r="4" fill="#E59866"/>
+
+                  <!-- Rambut Cokelat -->
+                  <path d="M214,105 C212,75 245,62 275,75 C288,82 290,98 283,104 C275,92 262,90 250,94 C240,98 228,95 222,108 Z" fill="#4A2C18"/>
+                  <path d="M235,72 L242,63 L252,70 L262,64 L268,73" fill="#4A2C18"/>
+
+                  <!-- Mata Ceria -->
+                  <circle cx="252" cy="105" r="5.5" fill="#FFFFFF"/>
+                  <circle cx="253.5" cy="105" r="3.5" fill="#2B1B17"/>
+                  <circle cx="254.5" cy="103.5" r="1.2" fill="#FFFFFF"/>
+
+                  <circle cx="273" cy="105" r="5.5" fill="#FFFFFF"/>
+                  <circle cx="274.5" cy="105" r="3.5" fill="#2B1B17"/>
+                  <circle cx="275.5" cy="103.5" r="1.2" fill="#FFFFFF"/>
+
+                  <!-- Alis -->
+                  <path d="M246,96 Q252,93 258,96" stroke="#4A2C18" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+                  <path d="M268,96 Q274,93 280,96" stroke="#4A2C18" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+
+                  <!-- Pipi Merona -->
+                  <ellipse cx="243" cy="116" rx="5" ry="3" fill="#FF8787" opacity="0.6"/>
+                  <ellipse cx="279" cy="116" rx="5" ry="3" fill="#FF8787" opacity="0.6"/>
+
+                  <!-- Hidung -->
+                  <path d="M264,110 Q267,114 263,116" stroke="#D9824B" stroke-width="2" stroke-linecap="round" fill="none"/>
+
+                  <!-- Mulut Tersenyum Lebar -->
+                  <path d="M253,121 Q264,133 275,121 Z" fill="#C92A2A"/>
+                  <path d="M257,126 Q264,131 271,126" fill="#FF8787"/>
+                </g>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Kolom Kanan: Pertanyaan Pemantik Interaktif -->
+          <div class="lg:col-span-6 space-y-5">
+            <div>
+              <span class="inline-block bg-emerald-100 text-emerald-800 text-xs font-extrabold px-3 py-1 rounded-full mb-2">
+                💬 Pertanyaan Pemantik Diskusi Kelas
+              </span>
+              <h2 class="font-fredoka text-2xl sm:text-3xl font-bold text-slate-800">
+                Ayo Amati Gambar & Jawab Bersama!
+              </h2>
+              <p class="text-slate-600 text-sm sm:text-base mt-1">
+                Klik pertanyaan di bawah untuk mendengarkan pengucapan bahasa Inggris dan pilih jawabanmu!
+              </p>
+            </div>
+
+            <!-- Pertanyaan 1 -->
+            <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-4 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <p class="font-fredoka font-bold text-base sm:text-lg text-blue-900">
+                  1. "What can you see?" <span class="text-xs font-sans font-normal text-slate-500">(Apa yang kamu lihat?)</span>
+                </p>
+                <button onclick="speakText('What can you see?')" class="bg-blue-500 hover:bg-blue-600 text-white w-9 h-9 rounded-xl flex items-center justify-center shrink-0 shadow">
+                  <i class="fa-solid fa-volume-high"></i>
+                </button>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="answerApersepsi(1, 'A boy is running! (Seorang anak laki-laki sedang berlari!)')" class="apersepsi-btn-1 bg-white hover:bg-blue-100 border-2 border-blue-300 text-blue-800 font-bold text-xs sm:text-sm px-3.5 py-2 rounded-xl transition">
+                  🏃 A boy is running!
+                </button>
+                <button onclick="answerApersepsi(1, 'A park and trees! (Taman dan pepohonan!)')" class="apersepsi-btn-1 bg-white hover:bg-blue-100 border-2 border-blue-300 text-blue-800 font-bold text-xs sm:text-sm px-3.5 py-2 rounded-xl transition">
+                  🌳 A park & trees!
+                </button>
+              </div>
+              <p id="ans-ap-1" class="hidden text-sm font-bold text-emerald-700 bg-emerald-100 px-3 py-1.5 rounded-xl"></p>
+            </div>
+
+            <!-- Pertanyaan 2 -->
+            <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <p class="font-fredoka font-bold text-base sm:text-lg text-amber-900">
+                  2. "Can you run?" <span class="text-xs font-sans font-normal text-slate-500">(Bisakah kamu berlari?)</span>
+                </p>
+                <button onclick="speakText('Can you run?')" class="bg-amber-500 hover:bg-amber-600 text-white w-9 h-9 rounded-xl flex items-center justify-center shrink-0 shadow">
+                  <i class="fa-solid fa-volume-high"></i>
+                </button>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="answerApersepsi(2, 'Yes, I can! Ayo peragakan gerakan berlari di tempat!')" class="apersepsi-btn-2 bg-white hover:bg-amber-100 border-2 border-amber-300 text-amber-900 font-bold text-xs sm:text-sm px-3.5 py-2 rounded-xl transition">
+                  👍 Yes, I can!
+                </button>
+                <button onclick="answerApersepsi(2, 'Yes, I like running! (Ya, saya suka berlari!)')" class="apersepsi-btn-2 bg-white hover:bg-amber-100 border-2 border-amber-300 text-amber-900 font-bold text-xs sm:text-sm px-3.5 py-2 rounded-xl transition">
+                  😄 Yes, I like running!
+                </button>
+              </div>
+              <p id="ans-ap-2" class="hidden text-sm font-bold text-emerald-700 bg-emerald-100 px-3 py-1.5 rounded-xl"></p>
+            </div>
+
+            <!-- Pertanyaan 3 -->
+            <div class="bg-rose-50 border-2 border-rose-200 rounded-2xl p-4 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <p class="font-fredoka font-bold text-base sm:text-lg text-rose-900">
+                  3. "Which body parts do you use to run?" <span class="text-xs font-sans font-normal text-slate-500">(Bagian tubuh mana yang digunakan untuk berlari?)</span>
+                </p>
+                <button onclick="speakText('Which body parts do you use to run?')" class="bg-rose-500 hover:bg-rose-600 text-white w-9 h-9 rounded-xl flex items-center justify-center shrink-0 shadow">
+                  <i class="fa-solid fa-volume-high"></i>
+                </button>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="answerApersepsi(3, 'Benar sekali! Kita menggunakan LEGS (kaki) untuk berlari!')" class="apersepsi-btn-3 bg-white hover:bg-rose-100 border-2 border-rose-300 text-rose-900 font-bold text-xs sm:text-sm px-3.5 py-2 rounded-xl transition">
+                  🦵 Legs (Kaki)
+                </button>
+                <button onclick="answerApersepsi(3, 'Betul! HANDS (tangan) juga ikut berayun saat kita berlari!')" class="apersepsi-btn-3 bg-white hover:bg-rose-100 border-2 border-rose-300 text-rose-900 font-bold text-xs sm:text-sm px-3.5 py-2 rounded-xl transition">
+                  🙌 Hands (Tangan)
+                </button>
+                <button onclick="answerApersepsi(3, 'Tepat! EYES (mata) melihat jalan ke depan agar aman!')" class="apersepsi-btn-3 bg-white hover:bg-rose-100 border-2 border-rose-300 text-rose-900 font-bold text-xs sm:text-sm px-3.5 py-2 rounded-xl transition">
+                  👀 Eyes (Mata)
+                </button>
+              </div>
+              <p id="ans-ap-3" class="hidden text-sm font-bold text-emerald-700 bg-emerald-100 px-3 py-1.5 rounded-xl"></p>
+            </div>
+
+            <!-- Tombol Mulai Belajar -->
+            <div class="pt-2 flex flex-wrap gap-3">
+              <button onclick="switchTab('tp')" class="btn-3d bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white font-fredoka font-bold text-lg px-7 py-3.5 rounded-2xl flex items-center gap-3 shadow-lg">
+                <span>🚀 Mulai Belajar Sekarang!</span>
+                <i class="fa-solid fa-arrow-right"></i>
+              </button>
+              <button onclick="switchTab('materi')" class="btn-3d bg-amber-400 hover:bg-amber-500 text-slate-900 font-fredoka font-bold text-base px-5 py-3.5 rounded-2xl flex items-center gap-2">
+                <span>📖</span> Langsung ke Materi
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         2. TAB TUJUAN PEMBELAJARAN (TP)
+         ========================================================= -->
+    <section id="sec-tp" class="tab-section hidden space-y-6">
+      <!-- Header TP -->
+      <div class="bg-white rounded-3xl border-4 border-sky-300 p-6 sm:p-8 shadow-lg">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b-2 border-slate-100 pb-5">
+          <div>
+            <span class="bg-blue-100 text-blue-700 font-extrabold text-xs px-3 py-1 rounded-full uppercase">Kurikulum Merdeka • Fase B (Kelas III SD) • Semester 1</span>
+            <h2 class="font-fredoka text-2xl sm:text-3xl font-bold text-slate-800 mt-2">
+              🎯 Capaian & Tujuan Pembelajaran
+            </h2>
+          </div>
+          <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl px-4 py-3 text-xs sm:text-sm font-bold text-amber-950 space-y-1 shadow-sm">
+            <div><i class="fa-solid fa-chalkboard-user mr-1.5 text-amber-600"></i> Guru Pengampu: <span class="text-royalBlue font-extrabold">Ni Putu Eka Partiwi, S.Pt</span></div>
+            <div><i class="fa-solid fa-school mr-1.5 text-amber-600"></i> Satuan Pendidikan: <span class="font-extrabold">SD Negeri 1 Pupuan Sawah</span></div>
+            <div class="text-xs text-amber-800"><i class="fa-solid fa-calendar-days mr-1.5 text-amber-600"></i> Tahun Pelajaran 2027–2028</div>
+          </div>
+        </div>
+
+        <!-- Capaian Pembelajaran (CP) -->
+        <div class="mt-6 bg-gradient-to-r from-indigo-500 to-purple-600 rounded-2xl p-5 text-white shadow-md">
+          <div class="flex items-start gap-4">
+            <div class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center text-2xl shrink-0">
+              📜
+            </div>
+            <div>
+              <h3 class="font-fredoka text-lg font-bold text-yellow-300">
+                Capaian Pembelajaran — Elemen Menulis–Mempresentasikan (Writing–Presenting)
+              </h3>
+              <p class="mt-1 text-sm sm:text-base font-semibold leading-relaxed">
+                “Mengomunikasikan gagasan tentang topik sehari-hari dalam teks tulis pendek atau teks multimodal sesuai konteks.”
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 Kartu Tujuan Pembelajaran -->
+        <div class="mt-6">
+          <h3 class="font-fredoka text-xl font-bold text-slate-800 mb-4 flex items-center gap-2">
+            <span>✨</span> Pada akhir pertemuan ini, murid diharapkan mampu:
+          </h3>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <!-- TP 1 -->
+            <div class="card-bouncy bg-sky-50 border-4 border-sky-300 rounded-3xl p-5 flex items-start gap-4">
+              <div class="w-14 h-14 rounded-2xl bg-sky-500 text-white font-fredoka text-2xl font-bold flex items-center justify-center shrink-0 shadow">
+                1
+              </div>
+              <div>
+                <span class="text-xs font-extrabold text-sky-700 bg-sky-200 px-2.5 py-0.5 rounded-full">Mengidentifikasi Kosakata</span>
+                <h4 class="font-fredoka text-lg font-bold text-slate-800 mt-1.5">
+                  Mengenal 7 Bagian Tubuh
+                </h4>
+                <p class="text-sm text-slate-600 mt-1 font-semibold">
+                  Mengidentifikasi kosakata tujuh bagian tubuh (<b>head, eyes, ears, nose, mouth, hands, dan legs</b>) melalui gambar atau kartu kata.
+                </p>
+              </div>
+            </div>
+
+            <!-- TP 2 -->
+            <div class="card-bouncy bg-amber-50 border-4 border-amber-300 rounded-3xl p-5 flex items-start gap-4">
+              <div class="w-14 h-14 rounded-2xl bg-amber-500 text-white font-fredoka text-2xl font-bold flex items-center justify-center shrink-0 shadow">
+                2
+              </div>
+              <div>
+                <span class="text-xs font-extrabold text-amber-800 bg-amber-200 px-2.5 py-0.5 rounded-full">Merespons Instruksi (TPR)</span>
+                <h4 class="font-fredoka text-lg font-bold text-slate-800 mt-1.5">
+                  Menunjuk Bagian Tubuh
+                </h4>
+                <p class="text-sm text-slate-600 mt-1 font-semibold">
+                  Merespons instruksi sederhana tentang bagian tubuh (seperti <i>"Touch your head"</i>) dengan menunjuk gambar atau bagian tubuh yang sesuai.
+                </p>
+              </div>
+            </div>
+
+            <!-- TP 3 -->
+            <div class="card-bouncy bg-emerald-50 border-4 border-emerald-300 rounded-3xl p-5 flex items-start gap-4">
+              <div class="w-14 h-14 rounded-2xl bg-emerald-500 text-white font-fredoka text-2xl font-bold flex items-center justify-center shrink-0 shadow">
+                3
+              </div>
+              <div>
+                <span class="text-xs font-extrabold text-emerald-800 bg-emerald-200 px-2.5 py-0.5 rounded-full">Mencocokkan Kata & Gambar</span>
+                <h4 class="font-fredoka text-lg font-bold text-slate-800 mt-1.5">
+                  Pair Word Match
+                </h4>
+                <p class="text-sm text-slate-600 mt-1 font-semibold">
+                  Mencocokkan kosakata bahasa Inggris dengan informasi pada gambar bagian tubuh secara tepat.
+                </p>
+              </div>
+            </div>
+
+            <!-- TP 4 -->
+            <div class="card-bouncy bg-rose-50 border-4 border-rose-300 rounded-3xl p-5 flex items-start gap-4">
+              <div class="w-14 h-14 rounded-2xl bg-rose-500 text-white font-fredoka text-2xl font-bold flex items-center justify-center shrink-0 shadow">
+                4
+              </div>
+              <div>
+                <span class="text-xs font-extrabold text-rose-800 bg-rose-200 px-2.5 py-0.5 rounded-full">Menulis & Mempresentasikan</span>
+                <h4 class="font-fredoka text-lg font-bold text-slate-800 mt-1.5">
+                  Label the Body & Show and Tell
+                </h4>
+                <p class="text-sm text-slate-600 mt-1 font-semibold">
+                  Menuliskan tujuh label bagian tubuh pada gambar, kemudian menunjukkan dan menyampaikan paling sedikit dua hasil tulisannya kepada pasangan.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dimensi Profil Lulusan & Pendekatan -->
+        <div class="mt-6 bg-slate-50 border-2 border-slate-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-extrabold text-slate-500 uppercase mr-1">Dimensi Profil Lulusan:</span>
+            <span class="bg-white border border-slate-300 px-3 py-1 rounded-full text-xs font-bold text-slate-700">🧠 Penalaran Kritis</span>
+            <span class="bg-white border border-slate-300 px-3 py-1 rounded-full text-xs font-bold text-slate-700">🎨 Kreativitas</span>
+            <span class="bg-white border border-slate-300 px-3 py-1 rounded-full text-xs font-bold text-slate-700">🤝 Kolaborasi</span>
+            <span class="bg-white border border-slate-300 px-3 py-1 rounded-full text-xs font-bold text-slate-700">⭐ Kemandirian</span>
+            <span class="bg-white border border-slate-300 px-3 py-1 rounded-full text-xs font-bold text-slate-700">🗣️ Komunikasi</span>
+          </div>
+          <button onclick="switchTab('materi')" class="btn-3d bg-royalBlue hover:bg-blue-600 text-white font-fredoka font-bold text-sm px-5 py-2.5 rounded-xl flex items-center gap-2">
+            Lanjut ke Materi <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         3. TAB MATERI PEMBELAJARAN (LISTEN, SAY & EXPLORE)
+         ========================================================= -->
+    <section id="sec-materi" class="tab-section hidden space-y-8">
+      <!-- Sub-Bagian 1: Eksplorasi Tubuh Interaktif -->
+      <div class="bg-white rounded-3xl border-4 border-emerald-300 p-5 sm:p-8 shadow-lg">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+          <div>
+            <span class="bg-emerald-100 text-emerald-800 text-xs font-extrabold px-3 py-1 rounded-full">Look, Listen & Say</span>
+            <h2 class="font-fredoka text-2xl sm:text-3xl font-bold text-slate-800 mt-1">
+              🔍 Eksplorasi Bagian Tubuh (Parts of Body)
+            </h2>
+            <p class="text-slate-600 text-sm sm:text-base">
+              Klik <b>nomor 1 sampai 7</b> pada gambar anak untuk mendengar pengucapan dan gerakan TPR!
+            </p>
+          </div>
+          <button onclick="playAllVocabulary()" class="btn-3d bg-purple-600 hover:bg-purple-700 text-white font-fredoka font-bold text-sm px-4 py-2.5 rounded-2xl flex items-center gap-2 self-start">
+            <i class="fa-solid fa-play"></i> Putar Semua (1–7)
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <!-- Karakter SVG dengan 7 Pin Interaktif (Sesuai LKPD RPP) -->
+          <div class="lg:col-span-6 bg-gradient-to-b from-sky-50 to-indigo-50 rounded-3xl border-4 border-sky-200 p-4 flex flex-col items-center">
+            <svg viewBox="0 0 420 440" class="w-full max-w-md h-auto select-none" role="img" aria-label="Karakter anak dengan 7 titik bagian tubuh">
+              <!-- Latar Lingkaran Lembut -->
+              <circle cx="210" cy="220" r="175" fill="#FFFFFF" opacity="0.75"/>
+
+              <!-- KARAKTER ANAK (Gaya ilustrasi LKPD RPP) -->
+              <g id="character-explore">
+                <!-- Kaki Kiri & Kanan -->
+                <path d="M175,295 L175,385 Q175,398 160,398 L148,398 Q140,398 143,388 L153,375 L153,295 Z" fill="#F8C291"/>
+                <path d="M245,295 L245,385 Q245,398 260,398 L272,398 Q280,398 277,388 L267,375 L267,295 Z" fill="#F8C291"/>
+                <!-- Jari Kaki -->
+                <circle cx="145" cy="395" r="3" fill="#E59866"/>
+                <circle cx="151" cy="396" r="3" fill="#E59866"/>
+                <circle cx="275" cy="395" r="3" fill="#E59866"/>
+                <circle cx="269" cy="396" r="3" fill="#E59866"/>
+
+                <!-- Lengan Kiri & Tangan -->
+                <path d="M158,195 L118,265 L105,275 L112,282 L122,275 L115,290 L123,293 L130,278 L128,293 L136,293 L138,276 L144,288 L150,283 L142,265 L172,215 Z" fill="#F8C291"/>
+                <!-- Lengan Kanan & Tangan -->
+                <path d="M262,195 L302,265 L315,275 L308,282 L298,275 L305,290 L297,293 L290,278 L292,293 L284,293 L282,276 L276,288 L270,283 L278,265 L248,215 Z" fill="#F8C291"/>
+
+                <!-- Badan / Torso -->
+                <path d="M162,188 Q210,180 258,188 L252,275 L168,275 Z" fill="#F8C291"/>
+                <!-- Pusar -->
+                <ellipse cx="210" cy="245" rx="2.5" ry="4" fill="#D9824B"/>
+
+                <!-- Celana Biru (Sesuai gambar LKPD) -->
+                <path d="M166,255 L254,255 L260,305 L215,305 L210,290 L205,305 L160,305 Z" fill="#3B82F6"/>
+                <rect x="166" y="255" width="88" height="10" fill="#2563EB"/>
+
+                <!-- Leher -->
+                <rect x="196" y="165" width="28" height="26" rx="8" fill="#F8C291"/>
+
+                <!-- Telinga Kiri & Kanan -->
+                <circle cx="146" cy="122" r="14" fill="#F8C291"/>
+                <circle cx="146" cy="122" r="7" fill="#E59866"/>
+                <circle cx="274" cy="122" r="14" fill="#F8C291"/>
+                <circle cx="274" cy="122" r="7" fill="#E59866"/>
+
+                <!-- Kepala -->
+                <ellipse cx="210" cy="115" rx="64" ry="60" fill="#F8C291"/>
+
+                <!-- Rambut Hitam / Cokelat Gelap -->
+                <path d="M146,112 C142,60 180,45 215,47 C248,49 278,65 274,112 C268,92 255,82 242,88 C232,76 210,82 195,90 C180,82 162,90 146,112 Z" fill="#3B2F2F"/>
+                <path d="M242,52 L254,44 L256,56 L268,52 L264,64" fill="#3B2F2F"/>
+
+                <!-- Alis -->
+                <path d="M172,94 Q184,88 196,94" stroke="#3B2F2F" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+                <path d="M224,94 Q236,88 248,94" stroke="#3B2F2F" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+
+                <!-- Mata Kiri & Kanan -->
+                <circle cx="184" cy="112" r="12" fill="#FFFFFF"/>
+                <circle cx="184" cy="112" r="7.5" fill="#3B2F2F"/>
+                <circle cx="186.5" cy="109.5" r="2.5" fill="#FFFFFF"/>
+
+                <circle cx="236" cy="112" r="12" fill="#FFFFFF"/>
+                <circle cx="236" cy="112" r="7.5" fill="#3B2F2F"/>
+                <circle cx="238.5" cy="109.5" r="2.5" fill="#FFFFFF"/>
+
+                <!-- Pipi -->
+                <ellipse cx="168" cy="128" rx="8" ry="4.5" fill="#FF8787" opacity="0.45"/>
+                <ellipse cx="252" cy="128" rx="8" ry="4.5" fill="#FF8787" opacity="0.45"/>
+
+                <!-- Hidung -->
+                <path d="M207,122 Q210,129 214,124" stroke="#D9824B" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+
+                <!-- Mulut -->
+                <path d="M192,138 Q210,158 228,138 Z" fill="#B91C1C"/>
+                <path d="M199,146 Q210,154 221,146" fill="#FCA5A5"/>
+              </g>
+
+              <!-- GARIS PENUNJUK & PIN NOMOR 1 - 7 (Sesuai urutan LKPD RPP!) -->
+              <!-- 1: HEAD (Kanan Atas) -->
+              <g class="body-pin active-pin" id="pin-1" onclick="selectBodyPart(1)">
+                <line x1="238" y1="68" x2="322" y2="52" stroke="#3B82F6" stroke-width="3.5" stroke-linecap="round"/>
+                <circle cx="238" cy="68" r="5" fill="#3B82F6"/>
+                <circle cx="340" cy="50" r="20" fill="#FFFFFF" stroke="#3B82F6" stroke-width="4"/>
+                <text x="340" y="57" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="20" fill="#1E293B">1</text>
+              </g>
+
+              <!-- 2: EYES (Kiri Atas) -->
+              <g class="body-pin" id="pin-2" onclick="selectBodyPart(2)">
+                <line x1="176" y1="112" x2="96" y2="96" stroke="#22C55E" stroke-width="3.5" stroke-linecap="round"/>
+                <circle cx="176" cy="112" r="5" fill="#22C55E"/>
+                <circle cx="78" cy="94" r="20" fill="#FFFFFF" stroke="#22C55E" stroke-width="4"/>
+                <text x="78" y="101" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="20" fill="#1E293B">2</text>
+              </g>
+
+              <!-- 3: EARS (Kanan Tengah Atas) -->
+              <g class="body-pin" id="pin-3" onclick="selectBodyPart(3)">
+                <line x1="278" y1="122" x2="346" y2="122" stroke="#A855F7" stroke-width="3.5" stroke-linecap="round"/>
+                <circle cx="278" cy="122" r="5" fill="#A855F7"/>
+                <circle cx="364" cy="122" r="20" fill="#FFFFFF" stroke="#A855F7" stroke-width="4"/>
+                <text x="364" y="129" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="20" fill="#1E293B">3</text>
+              </g>
+
+              <!-- 4: NOSE (Kiri Tengah) -->
+              <g class="body-pin" id="pin-4" onclick="selectBodyPart(4)">
+                <line x1="208" y1="126" x2="108" y2="152" stroke="#F97316" stroke-width="3.5" stroke-linecap="round"/>
+                <circle cx="208" cy="126" r="5" fill="#F97316"/>
+                <circle cx="90" cy="155" r="20" fill="#FFFFFF" stroke="#F97316" stroke-width="4"/>
+                <text x="90" y="162" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="20" fill="#1E293B">4</text>
+              </g>
+
+              <!-- 5: MOUTH (Kanan Tengah Bawah) -->
+              <g class="body-pin" id="pin-5" onclick="selectBodyPart(5)">
+                <line x1="215" y1="146" x2="334" y2="176" stroke="#EF4444" stroke-width="3.5" stroke-linecap="round"/>
+                <circle cx="215" cy="146" r="5" fill="#EF4444"/>
+                <circle cx="352" cy="180" r="20" fill="#FFFFFF" stroke="#EF4444" stroke-width="4"/>
+                <text x="352" y="187" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="20" fill="#1E293B">5</text>
+              </g>
+
+              <!-- 6: HANDS (Kiri Bawah) -->
+              <g class="body-pin" id="pin-6" onclick="selectBodyPart(6)">
+                <line x1="122" y1="275" x2="86" y2="275" stroke="#14B8A6" stroke-width="3.5" stroke-linecap="round"/>
+                <circle cx="122" cy="275" r="5" fill="#14B8A6"/>
+                <circle cx="68" cy="275" r="20" fill="#FFFFFF" stroke="#14B8A6" stroke-width="4"/>
+                <text x="68" y="282" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="20" fill="#1E293B">6</text>
+              </g>
+
+              <!-- 7: LEGS (Kanan Bawah) -->
+              <g class="body-pin" id="pin-7" onclick="selectBodyPart(7)">
+                <line x1="256" y1="342" x2="322" y2="342" stroke="#EAB308" stroke-width="3.5" stroke-linecap="round"/>
+                <circle cx="256" cy="342" r="5" fill="#EAB308"/>
+                <circle cx="340" cy="342" r="20" fill="#FFFFFF" stroke="#EAB308" stroke-width="4"/>
+                <text x="340" y="349" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="20" fill="#1E293B">7</text>
+              </g>
+            </svg>
+            <p class="text-xs font-bold text-slate-500 mt-1">👆 Ketuk lingkaran nomor 1–7 untuk mendengar pengucapannya!</p>
+          </div>
+
+          <!-- Panel Detail Kosakata Terpilih -->
+          <div class="lg:col-span-6 space-y-4">
+            <div id="detail-card" class="bg-gradient-to-br from-blue-500 to-indigo-600 rounded-3xl p-6 sm:p-8 text-white shadow-xl border-4 border-yellow-300 transition-all">
+              <div class="flex items-center justify-between">
+                <span id="detail-badge" class="bg-yellow-300 text-slate-900 font-fredoka font-bold px-3.5 py-1 rounded-full text-sm">
+                  Nomor #1
+                </span>
+                <span id="detail-emoji" class="text-5xl animate-float">🗣️</span>
+              </div>
+
+              <div class="mt-4">
+                <p class="text-sky-200 text-xs uppercase font-extrabold tracking-wider">English Word (Kosakata Bahasa Inggris)</p>
+                <h3 id="detail-word" class="font-fredoka text-4xl sm:text-5xl font-extrabold tracking-wide mt-0.5">
+                  head
+                </h3>
+                <p id="detail-meaning" class="text-xl sm:text-2xl font-bold text-yellow-200 mt-1">
+                  Artinya: Kepala
+                </p>
+              </div>
+
+              <!-- Contoh Instruksi TPR sesuai RPP -->
+              <div class="mt-5 bg-white/15 backdrop-blur-sm rounded-2xl p-4 border border-white/25">
+                <p class="text-xs uppercase font-extrabold text-sky-200">Contoh Instruksi Gerakan (TPR):</p>
+                <p id="detail-instruction" class="font-fredoka text-xl sm:text-2xl font-bold mt-1">
+                  "Touch your head."
+                </p>
+                <p id="detail-instruction-id" class="text-sm text-sky-100 mt-0.5">
+                  (Sentuh kepalamu.)
+                </p>
+              </div>
+
+              <!-- Tombol Audio Pengucapan -->
+              <div class="mt-6 flex flex-wrap gap-3">
+                <button onclick="speakCurrentWord()" class="btn-3d bg-yellow-300 hover:bg-yellow-400 text-slate-900 font-fredoka font-bold px-5 py-3 rounded-2xl flex items-center gap-2 text-base">
+                  <i class="fa-solid fa-volume-high text-lg"></i> Ucapkan Kata
+                </button>
+                <button onclick="speakCurrentInstruction()" class="btn-3d bg-emerald-400 hover:bg-emerald-500 text-slate-900 font-fredoka font-bold px-5 py-3 rounded-2xl flex items-center gap-2 text-base">
+                  <i class="fa-solid fa-person-walking text-lg"></i> Ucapkan Instruksi
+                </button>
+              </div>
+            </div>
+
+            <!-- Tombol Navigasi Cepat 1-7 -->
+            <div class="grid grid-cols-4 sm:grid-cols-7 gap-2" id="quick-vocab-buttons">
+              <!-- Diisi via JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-Bagian 2: 7 Kartu Kosakata (Flashcards Listen & Repeat) -->
+      <div class="bg-white rounded-3xl border-4 border-amber-300 p-5 sm:p-8 shadow-lg">
+        <div class="mb-6">
+          <span class="bg-amber-100 text-amber-800 text-xs font-extrabold px-3 py-1 rounded-full">Listen and Repeat</span>
+          <h2 class="font-fredoka text-2xl sm:text-3xl font-bold text-slate-800 mt-1">
+            🃏 7 Kartu Kosakata (Flashcards)
+          </h2>
+          <p class="text-slate-600 text-sm sm:text-base">
+            Klik setiap kartu untuk mendengarkan pengucapan bahasa Inggris dan tirukan bersama temanmu!
+          </p>
+        </div>
+
+        <div id="flashcards-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+          <!-- Diisi via JS -->
+        </div>
+      </div>
+
+      <!-- Sub-Bagian 3: Song Time (If You're Happy and You Know It) -->
+      <div class="bg-gradient-to-r from-pink-500 via-rose-500 to-orange-500 rounded-3xl p-6 sm:p-8 text-white shadow-xl border-4 border-yellow-300">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div class="space-y-3 lg:w-2/3">
+            <span class="bg-yellow-300 text-slate-900 font-fredoka font-bold text-xs px-3 py-1 rounded-full uppercase">
+              🎵 Song Time • Listen and Sing
+            </span>
+            <h2 class="font-fredoka text-2xl sm:text-3xl font-bold">
+              “If You’re Happy and You Know It”
+            </h2>
+            <p class="text-rose-100 text-sm sm:text-base">
+              Ayo bernyanyi sambil menggerakkan bagian tubuh sesuai lirik lagu! Klik tombol di bawah untuk membacakan lirik lagu dengan irama ceria.
+            </p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+              <div class="bg-white/15 backdrop-blur-sm rounded-2xl p-4 border border-white/25">
+                <p class="font-fredoka font-bold text-yellow-200 text-sm mb-1">Bait 1 — HANDS (Tangan)</p>
+                <p class="text-sm font-semibold leading-relaxed">
+                  If you're happy and you know it, <b>clap your hands!</b> 👏👏<br>
+                  If you're happy and you know it, <b>clap your hands!</b> 👏👏
+                </p>
+                <button onclick="speakText('If you are happy and you know it, clap your hands!')" class="mt-2 bg-white text-rose-600 hover:bg-yellow-200 font-bold text-xs px-3 py-1.5 rounded-xl flex items-center gap-1.5">
+                  <i class="fa-solid fa-volume-high"></i> Dengarkan Bait 1
+                </button>
+              </div>
+
+              <div class="bg-white/15 backdrop-blur-sm rounded-2xl p-4 border border-white/25">
+                <p class="font-fredoka font-bold text-yellow-200 text-sm mb-1">Bait 2 — LEGS / FEET (Kaki)</p>
+                <p class="text-sm font-semibold leading-relaxed">
+                  If you're happy and you know it, <b>stomp your feet!</b> 🦶🦶<br>
+                  If you're happy and you know it, <b>stomp your feet!</b> 🦶🦶
+                </p>
+                <button onclick="speakText('If you are happy and you know it, stomp your feet!')" class="mt-2 bg-white text-rose-600 hover:bg-yellow-200 font-bold text-xs px-3 py-1.5 rounded-xl flex items-center gap-1.5">
+                  <i class="fa-solid fa-volume-high"></i> Dengarkan Bait 2
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:w-1/3 bg-white/20 backdrop-blur-md rounded-3xl p-5 border-2 border-white/30 text-center space-y-3">
+            <div class="text-5xl">🎶🕺💃</div>
+            <h3 class="font-fredoka font-bold text-lg">Video Lagu Referensi RPP</h3>
+            <p class="text-xs text-rose-100">
+              Super Simple Songs — Caitie's Classroom (tautan resmi dari RPP Pertemuan 15):
+            </p>
+            <a href="https://supersimple.com/caities-classroom/if-youre-happy-and-you-know-it/" target="_blank" rel="noopener noreferrer" class="btn-3d inline-flex items-center justify-center gap-2 w-full bg-yellow-300 hover:bg-yellow-400 text-slate-900 font-fredoka font-bold text-sm px-4 py-3 rounded-2xl">
+              <i class="fa-solid fa-up-right-from-square"></i> Buka Lagu Super Simple
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         4. TAB QUIZ INTERAKTIF (LKPD LABEL THE BODY & KUIS TPR)
+         ========================================================= -->
+    <section id="sec-quiz" class="tab-section hidden space-y-8">
+      <!-- Switcher Sub-Mode Quiz -->
+      <div class="bg-white rounded-3xl border-4 border-purple-300 p-4 sm:p-6 shadow-lg flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div>
+          <h2 class="font-fredoka text-2xl font-bold text-slate-800">📝 Evaluasi & LKPD Digital</h2>
+          <p class="text-sm text-slate-600">Pilih kegiatan latihan yang ingin dikerjakan:</p>
+        </div>
+        <div class="flex gap-2 w-full sm:w-auto">
+          <button onclick="switchQuizMode('lkpd')" id="btn-mode-lkpd" class="flex-1 sm:flex-initial px-4 py-2.5 rounded-2xl font-fredoka font-bold text-sm bg-purple-600 text-white shadow">
+            📋 A. LKPD Label the Body
+          </button>
+          <button onclick="switchQuizMode('mcq')" id="btn-mode-mcq" class="flex-1 sm:flex-initial px-4 py-2.5 rounded-2xl font-fredoka font-bold text-sm bg-purple-100 text-purple-800 hover:bg-purple-200">
+            ⭐ B. Kuis Pilihan Ganda & TPR
+          </button>
+        </div>
+      </div>
+
+      <!-- BAGIAN A: LKPD DIGITAL "LABEL THE BODY" -->
+      <div id="quiz-mode-lkpd" class="bg-white rounded-3xl border-4 border-sky-300 p-5 sm:p-8 shadow-xl space-y-6">
+        <div class="border-b-2 border-slate-100 pb-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <span class="bg-sky-100 text-sky-800 text-xs font-extrabold px-3 py-1 rounded-full">Lembar Kerja Peserta Didik (LKPD)</span>
+            <h3 class="font-fredoka text-2xl sm:text-3xl font-bold text-blue-900 mt-1">
+              PARTS OF BODY — Label the Body
+            </h3>
+            <p class="text-sm text-slate-600 mt-0.5">
+              <i>Direction: Look at the picture. Write or click the correct English word for each number.</i>
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <input type="text" id="lkpd-student-name" placeholder="Nama Siswa..." class="border-2 border-slate-300 focus:border-sky-500 rounded-xl px-3 py-2 text-sm font-bold outline-none">
+            <input type="text" id="lkpd-student-class" value="III SD" placeholder="Kelas" class="w-24 border-2 border-slate-300 focus:border-sky-500 rounded-xl px-3 py-2 text-sm font-bold outline-none">
+          </div>
+        </div>
+
+        <!-- Word Bank (Bank Kata Opsional sesuai RPP) -->
+        <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4">
+          <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
+            <span class="font-fredoka font-bold text-amber-900 text-base">
+              📦 Word Bank (Klik kata untuk mengisi kotak nomor yang aktif):
+            </span>
+            <button onclick="resetLkpd()" class="text-xs font-bold text-rose-600 hover:underline">
+              <i class="fa-solid fa-rotate-left"></i> Reset Jawaban
+            </button>
+          </div>
+          <div id="word-bank-list" class="flex flex-wrap gap-2">
+            <!-- Diisi via JS (acak) -->
+          </div>
+        </div>
+
+        <!-- Area Kerja LKPD: Gambar Kiri + Form Tabel 1-7 Kanan -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <!-- Ilustrasi LKPD dengan Nomor 1-7 -->
+          <div class="lg:col-span-5 bg-slate-50 border-2 border-slate-200 rounded-3xl p-4 flex flex-col items-center">
+            <svg viewBox="0 0 420 440" class="w-full max-w-sm h-auto" role="img" aria-label="Gambar LKPD Parts of Body nomor 1 sampai 7">
+              <circle cx="210" cy="220" r="175" fill="#E0F2FE" opacity="0.6"/>
+              <!-- Kaki -->
+              <path d="M175,295 L175,385 Q175,398 160,398 L148,398 Q140,398 143,388 L153,375 L153,295 Z" fill="#F8C291"/>
+              <path d="M245,295 L245,385 Q245,398 260,398 L272,398 Q280,398 277,388 L267,375 L267,295 Z" fill="#F8C291"/>
+              <!-- Lengan -->
+              <path d="M158,195 L118,265 L105,275 L112,282 L122,275 L115,290 L123,293 L130,278 L128,293 L136,293 L138,276 L144,288 L150,283 L142,265 L172,215 Z" fill="#F8C291"/>
+              <path d="M262,195 L302,265 L315,275 L308,282 L298,275 L305,290 L297,293 L290,278 L292,293 L284,293 L282,276 L276,288 L270,283 L278,265 L248,215 Z" fill="#F8C291"/>
+              <!-- Badan -->
+              <path d="M162,188 Q210,180 258,188 L252,275 L168,275 Z" fill="#F8C291"/>
+              <!-- Celana -->
+              <path d="M166,255 L254,255 L260,305 L215,305 L210,290 L205,305 L160,305 Z" fill="#3B82F6"/>
+              <!-- Leher & Telinga -->
+              <rect x="196" y="165" width="28" height="26" rx="8" fill="#F8C291"/>
+              <circle cx="146" cy="122" r="14" fill="#F8C291"/>
+              <circle cx="274" cy="122" r="14" fill="#F8C291"/>
+              <!-- Kepala & Rambut -->
+              <ellipse cx="210" cy="115" rx="64" ry="60" fill="#F8C291"/>
+              <path d="M146,112 C142,60 180,45 215,47 C248,49 278,65 274,112 C268,92 255,82 242,88 C232,76 210,82 195,90 C180,82 162,90 146,112 Z" fill="#3B2F2F"/>
+              <!-- Wajah -->
+              <circle cx="184" cy="112" r="11" fill="#FFFFFF"/>
+              <circle cx="184" cy="112" r="7" fill="#3B2F2F"/>
+              <circle cx="236" cy="112" r="11" fill="#FFFFFF"/>
+              <circle cx="236" cy="112" r="7" fill="#3B2F2F"/>
+              <path d="M207,122 Q210,129 214,124" stroke="#D9824B" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+              <path d="M192,138 Q210,158 228,138 Z" fill="#B91C1C"/>
+
+              <!-- Garis & Nomor 1-7 -->
+              <line x1="238" y1="68" x2="322" y2="52" stroke="#3B82F6" stroke-width="3.5"/>
+              <circle cx="340" cy="50" r="20" fill="#FFFFFF" stroke="#3B82F6" stroke-width="4"/>
+              <text x="340" y="57" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="20" fill="#1E293B">1</text>
+
+              <line x1="176" y1="112" x2="96" y2="96" stroke="#22C55E" stroke-width="3.5"/>
+              <circle cx="78" cy="94" r="20" fill="#FFFFFF" stroke="#22C55E" stroke-width="4"/>
+              <text x="78" y="101" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="20" fill="#1E293B">2</text>
+
+              <line x1="278" y1="122" x2="346" y2="122" stroke="#A855F7" stroke-width="3.5"/>
+              <circle cx="364" cy="122" r="20" fill="#FFFFFF" stroke="#A855F7" stroke-width="4"/>
+              <text x="364" y="129" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="20" fill="#1E293B">3</text>
+
+              <line x1="208" y1="126" x2="108" y2="152" stroke="#F97316" stroke-width="3.5"/>
+              <circle cx="90" cy="155" r="20" fill="#FFFFFF" stroke="#F97316" stroke-width="4"/>
+              <text x="90" y="162" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="20" fill="#1E293B">4</text>
+
+              <line x1="215" y1="146" x2="334" y2="176" stroke="#EF4444" stroke-width="3.5"/>
+              <circle cx="352" cy="180" r="20" fill="#FFFFFF" stroke="#EF4444" stroke-width="4"/>
+              <text x="352" y="187" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="20" fill="#1E293B">5</text>
+
+              <line x1="122" y1="275" x2="86" y2="275" stroke="#14B8A6" stroke-width="3.5"/>
+              <circle cx="68" cy="275" r="20" fill="#FFFFFF" stroke="#14B8A6" stroke-width="4"/>
+              <text x="68" y="282" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="20" fill="#1E293B">6</text>
+
+              <line x1="256" y1="342" x2="322" y2="342" stroke="#EAB308" stroke-width="3.5"/>
+              <circle cx="340" cy="342" r="20" fill="#FFFFFF" stroke="#EAB308" stroke-width="4"/>
+              <text x="340" y="349" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="20" fill="#1E293B">7</text>
+            </svg>
+          </div>
+
+          <!-- Tabel Input Label 1-7 -->
+          <div class="lg:col-span-7 space-y-3">
+            <div id="lkpd-inputs-container" class="space-y-2.5">
+              <!-- Diisi via JS -->
+            </div>
+
+            <div class="pt-4 flex flex-wrap items-center gap-3">
+              <button onclick="checkLkpdWork()" class="btn-3d bg-emerald-500 hover:bg-emerald-600 text-white font-fredoka font-bold text-base sm:text-lg px-6 py-3 rounded-2xl flex items-center gap-2 shadow-lg">
+                <i class="fa-solid fa-check-double"></i> Periksa Jawaban (Check My Work)
+              </button>
+              <button onclick="showLkpdKey()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm px-4 py-3 rounded-2xl border-2 border-slate-300">
+                🔑 Lihat Kunci Jawaban
+              </button>
+            </div>
+
+            <!-- Hasil Skor LKPD (0-7 sesuai rubrik RPP) -->
+            <div id="lkpd-result-box" class="hidden mt-4 bg-gradient-to-r from-sky-50 to-emerald-50 border-4 border-emerald-400 rounded-2xl p-5">
+              <div class="flex items-center justify-between flex-wrap gap-3">
+                <div>
+                  <span class="text-xs font-extrabold uppercase text-emerald-700">Hasil Penilaian LKPD (Skor 0–7)</span>
+                  <h4 id="lkpd-score-text" class="font-fredoka text-2xl sm:text-3xl font-bold text-slate-800">
+                    Skor Kamu: 7 / 7
+                  </h4>
+                  <p id="lkpd-feedback-text" class="text-sm font-semibold text-slate-600 mt-1"></p>
+                </div>
+                <div id="lkpd-stars" class="text-3xl">⭐⭐⭐</div>
+              </div>
+              <!-- Panduan Show and Tell sesuai RPP -->
+              <div class="mt-3 pt-3 border-t border-emerald-200 text-xs sm:text-sm text-slate-700">
+                <b>🗣️ Kegiatan Show and Tell:</b> Tunjukkan hasilmu kepada teman sebangku dan ucapkan minimal 2 label, misalnya: <i>"Number 1 is head. Number 4 is nose."</i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BAGIAN B: KUIS PILIHAN GANDA & INSTRUKSI TPR -->
+      <div id="quiz-mode-mcq" class="hidden bg-white rounded-3xl border-4 border-amber-300 p-5 sm:p-8 shadow-xl">
+        <div id="mcq-container" class="max-w-2xl mx-auto">
+          <!-- Progress Bar Kuis -->
+          <div class="flex items-center justify-between mb-2 text-sm font-bold text-slate-600">
+            <span id="mcq-progress-label">Soal 1 dari 7</span>
+            <span id="mcq-score-badge" class="bg-amber-100 text-amber-800 px-3 py-1 rounded-full">Skor: 0</span>
+          </div>
+          <div class="w-full bg-slate-200 h-3.5 rounded-full overflow-hidden mb-6">
+            <div id="mcq-progress-bar" class="bg-gradient-to-r from-amber-400 to-orange-500 h-full transition-all duration-300" style="width: 14%"></div>
+          </div>
+
+          <!-- Kartu Soal -->
+          <div id="mcq-question-card" class="bg-sky-50 border-4 border-sky-200 rounded-3xl p-6 text-center space-y-4">
+            <div class="flex justify-center">
+              <button id="mcq-audio-btn" onclick="speakMcqPrompt()" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-full text-sm font-bold flex items-center gap-2 shadow">
+                <i class="fa-solid fa-volume-high"></i> Dengarkan Soal
+              </button>
+            </div>
+            <div id="mcq-visual" class="text-6xl py-2">👀</div>
+            <h3 id="mcq-question-text" class="font-fredoka text-xl sm:text-2xl font-bold text-slate-800">
+              Pertanyaan muncul di sini
+            </h3>
+
+            <!-- Opsi Jawaban -->
+            <div id="mcq-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+              <!-- Diisi via JS -->
+            </div>
+
+            <!-- Umpan Balik Langsung -->
+            <div id="mcq-feedback" class="hidden p-3.5 rounded-2xl font-bold text-sm"></div>
+
+            <div class="pt-2">
+              <button id="mcq-next-btn" onclick="nextMcqQuestion()" class="hidden btn-3d bg-royalBlue hover:bg-blue-600 text-white font-fredoka font-bold px-6 py-3 rounded-2xl mx-auto">
+                Soal Berikutnya <i class="fa-solid fa-arrow-right ml-1"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Hasil Akhir Kuis Pilihan Ganda -->
+          <div id="mcq-final-card" class="hidden bg-gradient-to-br from-amber-100 to-yellow-50 border-4 border-amber-400 rounded-3xl p-8 text-center space-y-4">
+            <div class="text-6xl">🏆</div>
+            <h3 class="font-fredoka text-3xl font-bold text-slate-800">Kuis Selesai!</h3>
+            <p id="mcq-final-score" class="font-fredoka text-4xl font-extrabold text-royalBlue">100 Poin</p>
+            <p id="mcq-final-msg" class="text-slate-600 font-semibold"></p>
+            <div class="pt-3 flex justify-center gap-3">
+              <button onclick="initMcqQuiz()" class="btn-3d bg-amber-400 hover:bg-amber-500 text-slate-900 font-fredoka font-bold px-6 py-3 rounded-2xl">
+                <i class="fa-solid fa-rotate-right mr-1"></i> Ulangi Kuis
+              </button>
+              <button onclick="switchTab('game')" class="btn-3d bg-emerald-500 hover:bg-emerald-600 text-white font-fredoka font-bold px-6 py-3 rounded-2xl">
+                🎮 Main Game Edukasi
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         5. TAB GAME EDUKASI (PAIR WORD MATCH & TOUCH AND SAY)
+         ========================================================= -->
+    <section id="sec-game" class="tab-section hidden space-y-6">
+      <!-- Header & Pemilih Game -->
+      <div class="bg-white rounded-3xl border-4 border-rose-300 p-4 sm:p-6 shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <span class="bg-rose-100 text-rose-700 text-xs font-extrabold px-3 py-1 rounded-full">Joyful Learning • Permainan Interaktif</span>
+          <h2 class="font-fredoka text-2xl sm:text-3xl font-bold text-slate-800 mt-1">
+            🎮 Arena Game Bahasa Inggris
+          </h2>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="switchGameMode('memory')" id="btn-game-memory" class="px-4 py-2.5 rounded-2xl font-fredoka font-bold text-sm bg-rose-500 text-white shadow">
+            🃏 Game 1: Pair Word Match
+          </button>
+          <button onclick="switchGameMode('simon')" id="btn-game-simon" class="px-4 py-2.5 rounded-2xl font-fredoka font-bold text-sm bg-rose-100 text-rose-800 hover:bg-rose-200">
+            ⚡ Game 2: Touch & Say Challenge
+          </button>
+        </div>
+      </div>
+
+      <!-- GAME 1: PAIR WORD MATCH (MENCOCOKKAN KARTU KATA & GAMBAR) -->
+      <div id="game-mode-memory" class="bg-white rounded-3xl border-4 border-sky-300 p-5 sm:p-8 shadow-xl space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b-2 border-slate-100 pb-4">
+          <div>
+            <h3 class="font-fredoka text-xl sm:text-2xl font-bold text-blue-900">
+              🃏 Pair Word Match (Mencocokkan Kartu Kata & Gambar)
+            </h3>
+            <p class="text-sm text-slate-600">
+              Buka dua kartu untuk mencocokkan <b>Kata Bahasa Inggris</b> (HEAD, EYES, dll.) dengan <b>Gambar Bagian Tubuh</b> yang tepat!
+            </p>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="bg-sky-100 px-3.5 py-2 rounded-2xl font-fredoka font-bold text-sky-900 text-sm">
+              👣 Langkah: <span id="mem-moves">0</span>
+            </div>
+            <div class="bg-emerald-100 px-3.5 py-2 rounded-2xl font-fredoka font-bold text-emerald-900 text-sm">
+              ✅ Cocok: <span id="mem-matches">0</span>/7
+            </div>
+            <button onclick="initMemoryGame()" class="btn-3d bg-amber-400 hover:bg-amber-500 text-slate-900 font-fredoka font-bold text-sm px-4 py-2 rounded-2xl">
+              <i class="fa-solid fa-shuffle"></i> Acak Ulang
+            </button>
+          </div>
+        </div>
+
+        <!-- Grid 14 Kartu (7 Kata + 7 Gambar) -->
+        <div id="memory-grid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-7 gap-3">
+          <!-- Diisi via JS -->
+        </div>
+
+        <!-- Banner Kemenangan Game 1 -->
+        <div id="memory-win-banner" class="hidden bg-gradient-to-r from-emerald-400 to-teal-500 text-white rounded-2xl p-5 text-center space-y-2 shadow-lg">
+          <h4 class="font-fredoka text-2xl font-bold">🎉 Luar Biasa! Semua 7 Pasang Kartu Cocok!</h4>
+          <p id="memory-win-stats" class="text-sm font-semibold">Kamu menyelesaikannya dalam 0 langkah.</p>
+          <button onclick="initMemoryGame()" class="bg-yellow-300 text-slate-900 font-fredoka font-bold px-5 py-2 rounded-xl text-sm mt-1">
+            Main Lagi
+          </button>
+        </div>
+      </div>
+
+      <!-- GAME 2: TOUCH & SAY CHALLENGE (TPR SPEED GAME) -->
+      <div id="game-mode-simon" class="hidden bg-white rounded-3xl border-4 border-emerald-300 p-5 sm:p-8 shadow-xl space-y-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b-2 border-slate-100 pb-4">
+          <div>
+            <h3 class="font-fredoka text-xl sm:text-2xl font-bold text-emerald-900">
+              ⚡ Touch & Say Challenge (Respon Cepat Instruksi TPR)
+            </h3>
+            <p class="text-sm text-slate-600">
+              Dengarkan atau baca instruksi (misal: <i>"Touch your nose!"</i>), lalu klik bagian tubuh yang tepat pada karakter!
+            </p>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="bg-amber-100 px-4 py-2 rounded-2xl font-fredoka font-bold text-amber-900">
+              ⭐ Skor: <span id="simon-score">0</span>
+            </div>
+            <div class="bg-rose-100 px-4 py-2 rounded-2xl font-fredoka font-bold text-rose-900">
+              ⏱️ Waktu: <span id="simon-timer">30</span>d
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <!-- Panel Instruksi & Kontrol -->
+          <div class="lg:col-span-6 space-y-4">
+            <div class="bg-gradient-to-br from-indigo-600 to-purple-700 rounded-3xl p-6 text-white text-center space-y-4 shadow-lg border-4 border-yellow-300">
+              <span class="bg-white/20 text-yellow-200 text-xs font-extrabold px-3 py-1 rounded-full uppercase">
+                Instruksi Guru / Teacher Says:
+              </span>
+              <h4 id="simon-instruction-text" class="font-fredoka text-2xl sm:text-3xl font-extrabold min-h-[4rem] flex items-center justify-center">
+                Tekan "Mulai Tantangan" untuk bermain!
+              </h4>
+              <div class="flex justify-center gap-3">
+                <button id="simon-start-btn" onclick="startSimonGame()" class="btn-3d bg-yellow-300 hover:bg-yellow-400 text-slate-900 font-fredoka font-bold text-base px-6 py-3 rounded-2xl">
+                  🚀 Mulai Tantangan
+                </button>
+                <button id="simon-repeat-btn" onclick="repeatSimonInstruction()" class="hidden bg-white/20 hover:bg-white/30 text-white font-bold text-sm px-4 py-3 rounded-2xl">
+                  <i class="fa-solid fa-volume-high"></i> Ulangi Suara
+                </button>
+              </div>
+            </div>
+
+            <div id="simon-feedback-banner" class="hidden rounded-2xl p-4 text-center font-fredoka font-bold text-lg"></div>
+          </div>
+
+          <!-- Karakter Interaktif yang Diklik -->
+          <div class="lg:col-span-6 bg-sky-50 border-4 border-sky-200 rounded-3xl p-4 flex flex-col items-center">
+            <svg viewBox="0 0 420 440" class="w-full max-w-sm h-auto select-none" role="img" aria-label="Karakter untuk game Touch and Say">
+              <circle cx="210" cy="220" r="175" fill="#FFFFFF" opacity="0.8"/>
+
+              <!-- Zona Klik: 7 LEGS -->
+              <g class="cursor-pointer hover:opacity-80 transition" onclick="handleSimonClick('legs')">
+                <path d="M175,295 L175,385 Q175,398 160,398 L148,398 Q140,398 143,388 L153,375 L153,295 Z" fill="#F8C291"/>
+                <path d="M245,295 L245,385 Q245,398 260,398 L272,398 Q280,398 277,388 L267,375 L267,295 Z" fill="#F8C291"/>
+                <rect x="135" y="305" width="150" height="98" rx="15" fill="transparent" stroke="#EAB308" stroke-width="2" stroke-dasharray="6 4"/>
+              </g>
+
+              <!-- Zona Klik: 6 HANDS -->
+              <g class="cursor-pointer hover:opacity-80 transition" onclick="handleSimonClick('hands')">
+                <path d="M158,195 L118,265 L105,275 L112,282 L122,275 L115,290 L123,293 L130,278 L128,293 L136,293 L138,276 L144,288 L150,283 L142,265 L172,215 Z" fill="#F8C291"/>
+                <path d="M262,195 L302,265 L315,275 L308,282 L298,275 L305,290 L297,293 L290,278 L292,293 L284,293 L282,276 L276,288 L270,283 L278,265 L248,215 Z" fill="#F8C291"/>
+                <circle cx="126" cy="276" r="28" fill="transparent" stroke="#14B8A6" stroke-width="2" stroke-dasharray="6 4"/>
+                <circle cx="294" cy="276" r="28" fill="transparent" stroke="#14B8A6" stroke-width="2" stroke-dasharray="6 4"/>
+              </g>
+
+              <!-- Badan & Celana -->
+              <path d="M162,188 Q210,180 258,188 L252,275 L168,275 Z" fill="#F8C291"/>
+              <path d="M166,255 L254,255 L260,305 L215,305 L210,290 L205,305 L160,305 Z" fill="#3B82F6"/>
+              <rect x="196" y="165" width="28" height="26" rx="8" fill="#F8C291"/>
+
+              <!-- Zona Klik: 1 HEAD (Bagian atas kepala / rambut & dahi) -->
+              <g class="cursor-pointer" onclick="handleSimonClick('head')">
+                <ellipse cx="210" cy="115" rx="64" ry="60" fill="#F8C291"/>
+                <path d="M146,112 C142,60 180,45 215,47 C248,49 278,65 274,112 C268,92 255,82 242,88 C232,76 210,82 195,90 C180,82 162,90 146,112 Z" fill="#3B2F2F"/>
+                <ellipse cx="210" cy="68" rx="48" ry="22" fill="transparent" stroke="#3B82F6" stroke-width="2" stroke-dasharray="6 4"/>
+              </g>
+
+              <!-- Zona Klik: 3 EARS -->
+              <g class="cursor-pointer" onclick="handleSimonClick('ears')">
+                <circle cx="146" cy="122" r="16" fill="#F8C291" stroke="#A855F7" stroke-width="2" stroke-dasharray="5 3"/>
+                <circle cx="274" cy="122" r="16" fill="#F8C291" stroke="#A855F7" stroke-width="2" stroke-dasharray="5 3"/>
+              </g>
+
+              <!-- Zona Klik: 2 EYES -->
+              <g class="cursor-pointer" onclick="handleSimonClick('eyes')">
+                <circle cx="184" cy="112" r="13" fill="#FFFFFF" stroke="#22C55E" stroke-width="2"/>
+                <circle cx="184" cy="112" r="7.5" fill="#3B2F2F"/>
+                <circle cx="236" cy="112" r="13" fill="#FFFFFF" stroke="#22C55E" stroke-width="2"/>
+                <circle cx="236" cy="112" r="7.5" fill="#3B2F2F"/>
+              </g>
+
+              <!-- Zona Klik: 4 NOSE -->
+              <g class="cursor-pointer" onclick="handleSimonClick('nose')">
+                <circle cx="210" cy="125" r="12" fill="transparent" stroke="#F97316" stroke-width="2" stroke-dasharray="4 3"/>
+                <path d="M207,122 Q210,129 214,124" stroke="#D9824B" stroke-width="3" stroke-linecap="round" fill="none"/>
+              </g>
+
+              <!-- Zona Klik: 5 MOUTH -->
+              <g class="cursor-pointer" onclick="handleSimonClick('mouth')">
+                <path d="M192,138 Q210,158 228,138 Z" fill="#B91C1C"/>
+                <ellipse cx="210" cy="145" rx="22" ry="12" fill="transparent" stroke="#EF4444" stroke-width="2" stroke-dasharray="4 3"/>
+              </g>
+            </svg>
+            <p class="text-xs font-bold text-slate-500">Klik langsung bagian tubuh pada gambar (atau pilih tombol di bawah jika di layar kecil):</p>
+            <!-- Tombol bantu aksesibilitas sentuh cepat -->
+            <div class="flex flex-wrap justify-center gap-1.5 mt-2">
+              <button onclick="handleSimonClick('head')" class="bg-white hover:bg-blue-100 border border-blue-300 px-2.5 py-1 rounded-lg text-xs font-bold">Kepala</button>
+              <button onclick="handleSimonClick('eyes')" class="bg-white hover:bg-green-100 border border-green-300 px-2.5 py-1 rounded-lg text-xs font-bold">Mata</button>
+              <button onclick="handleSimonClick('ears')" class="bg-white hover:bg-purple-100 border border-purple-300 px-2.5 py-1 rounded-lg text-xs font-bold">Telinga</button>
+              <button onclick="handleSimonClick('nose')" class="bg-white hover:bg-orange-100 border border-orange-300 px-2.5 py-1 rounded-lg text-xs font-bold">Hidung</button>
+              <button onclick="handleSimonClick('mouth')" class="bg-white hover:bg-red-100 border border-red-300 px-2.5 py-1 rounded-lg text-xs font-bold">Mulut</button>
+              <button onclick="handleSimonClick('hands')" class="bg-white hover:bg-teal-100 border border-teal-300 px-2.5 py-1 rounded-lg text-xs font-bold">Tangan</button>
+              <button onclick="handleSimonClick('legs')" class="bg-white hover:bg-yellow-100 border border-yellow-300 px-2.5 py-1 rounded-lg text-xs font-bold">Kaki</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         6. TAB REFLEKSI (EXIT TICKET - I CAN DO IT!)
+         ========================================================= -->
+    <section id="sec-refleksi" class="tab-section hidden space-y-6">
+      <div class="max-w-3xl mx-auto bg-white rounded-3xl border-4 border-amber-300 p-6 sm:p-8 shadow-xl">
+        <div class="text-center border-b-2 border-slate-100 pb-5">
+          <span class="bg-amber-100 text-amber-800 text-xs font-extrabold px-3 py-1 rounded-full uppercase">
+            Think About Your Learning • Refleksi Akhir
+          </span>
+          <h2 class="font-fredoka text-2xl sm:text-3xl font-bold text-slate-800 mt-2">
+            🌟 EXIT TICKET — I Can Do It!
+          </h2>
+          <p class="text-sm text-slate-600 mt-1">
+            Tuliskan satu kosakata bagian tubuh yang sudah kamu kuasai hari ini dan pilih perasaan belajarmu!
+          </p>
+        </div>
+
+        <!-- Form Exit Ticket sesuai RPP -->
+        <form id="exit-ticket-form" onsubmit="submitExitTicket(event)" class="mt-6 space-y-5">
+          <div>
+            <label class="block font-fredoka font-bold text-slate-700 mb-1.5">
+              1. Nama Lengkap Murid:
+            </label>
+            <input type="text" id="et-name" required placeholder="Contoh: I Made Putu" class="w-full border-2 border-sky-300 focus:border-royalBlue rounded-2xl px-4 py-3 font-bold text-slate-800 outline-none bg-sky-50/50">
+          </div>
+
+          <div>
+            <label class="block font-fredoka font-bold text-slate-700 mb-1.5">
+              2. Tuliskan SATU nama bagian tubuh dalam Bahasa Inggris yang kamu ingat:
+            </label>
+            <input type="text" id="et-word" required placeholder="Contoh: head / eyes / ears / nose / mouth / hands / legs" class="w-full border-2 border-sky-300 focus:border-royalBlue rounded-2xl px-4 py-3 font-bold text-slate-800 outline-none bg-sky-50/50">
+            <p class="text-xs text-slate-500 mt-1">Pilihan kata: head, eyes, ears, nose, mouth, hands, legs.</p>
+          </div>
+
+          <div>
+            <label class="block font-fredoka font-bold text-slate-700 mb-2">
+              3. Saya bisa menulis nama bagian tubuh dalam Bahasa Inggris:
+            </label>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <label class="cursor-pointer">
+                <input type="radio" name="et-mood" value="😊 Bisa sendiri" class="peer sr-only" checked>
+                <div class="p-4 rounded-2xl border-2 border-slate-200 peer-checked:border-emerald-500 peer-checked:bg-emerald-50 text-center transition">
+                  <div class="text-4xl mb-1">😊</div>
+                  <div class="font-fredoka font-bold text-slate-800">Bisa sendiri</div>
+                </div>
+              </label>
+
+              <label class="cursor-pointer">
+                <input type="radio" name="et-mood" value="😐 Perlu bantuan" class="peer sr-only">
+                <div class="p-4 rounded-2xl border-2 border-slate-200 peer-checked:border-amber-500 peer-checked:bg-amber-50 text-center transition">
+                  <div class="text-4xl mb-1">😐</div>
+                  <div class="font-fredoka font-bold text-slate-800">Perlu bantuan</div>
+                </div>
+              </label>
+
+              <label class="cursor-pointer">
+                <input type="radio" name="et-mood" value="🙁 Perlu latihan lagi" class="peer sr-only">
+                <div class="p-4 rounded-2xl border-2 border-slate-200 peer-checked:border-rose-500 peer-checked:bg-rose-50 text-center transition">
+                  <div class="text-4xl mb-1">🙁</div>
+                  <div class="font-fredoka font-bold text-slate-800">Perlu latihan lagi</div>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <button type="submit" class="w-full btn-3d bg-gradient-to-r from-royalBlue to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white font-fredoka font-bold text-lg py-3.5 rounded-2xl shadow-lg">
+            🎖️ Kirim Exit Ticket & Lihat Lencana Apresiasi!
+          </button>
+        </form>
+
+        <!-- Lencana Apresiasi Digital -->
+        <div id="badge-certificate" class="hidden mt-8 bg-gradient-to-br from-yellow-100 via-amber-50 to-orange-100 border-4 border-amber-400 rounded-3xl p-6 sm:p-8 text-center relative overflow-hidden shadow-xl">
+          <div class="text-5xl mb-2">🏅✨</div>
+          <span class="bg-amber-400 text-slate-900 font-fredoka font-bold text-xs px-3 py-1 rounded-full uppercase">
+            Certificate of Appreciation • SD Negeri 1 Pupuan Sawah
+          </span>
+          <h3 class="font-fredoka text-2xl sm:text-3xl font-extrabold text-blue-950 mt-3">
+            HEBAT! STAR LEARNER
+          </h3>
+          <p class="text-sm text-slate-600 mt-1">Diberikan kepada:</p>
+          <p id="cert-name" class="font-fredoka text-2xl sm:text-3xl font-bold text-coralOrange underline decoration-wavy my-2">
+            Nama Murid
+          </p>
+          <p class="text-sm sm:text-base text-slate-700 font-semibold">
+            Telah berhasil mempelajari <b>Chapter 4: My Body (Parts of Body)</b> dan menuliskan kata:
+          </p>
+          <div class="inline-block bg-white border-2 border-amber-300 rounded-2xl px-6 py-2 my-3 font-fredoka text-2xl font-extrabold text-royalBlue uppercase" id="cert-word">
+            HEAD
+          </div>
+          <p id="cert-mood" class="text-sm font-bold text-emerald-700">
+            Status Belajar: 😊 Bisa sendiri
+          </p>
+          <div class="mt-5 pt-4 border-t-2 border-amber-300/70 inline-block px-6">
+            <p class="text-xs text-slate-600 font-semibold">Mengetahui,</p>
+            <p class="text-xs font-bold text-slate-700">Guru Bahasa Inggris • SD Negeri 1 Pupuan Sawah</p>
+            <p class="font-fredoka text-base sm:text-lg font-bold text-blue-950 mt-2">
+              Ni Putu Eka Partiwi, S.Pt
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer Identitas Aplikasi & Guru -->
+  <footer class="bg-white/90 border-t-4 border-sky-200 py-5 px-4 text-center">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs sm:text-sm text-slate-600 font-semibold">
+      <div>
+        <span class="font-fredoka font-bold text-slate-800">Chapter 4: My Body (Parts of Body)</span> — Bahasa Inggris Kelas III SD (Fase B)
+      </div>
+      <div class="bg-amber-50 border border-amber-300 text-amber-950 px-3.5 py-1.5 rounded-full font-bold">
+        👩‍🏫 Guru: <span class="text-royalBlue">Ni Putu Eka Partiwi, S.Pt</span> • 🏫 <span class="text-slate-800">SD Negeri 1 Pupuan Sawah</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modal Informasi RPP (Popup Ramah Pengguna) -->
+  <div id="rpp-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl border-4 border-sky-300 max-w-lg w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b-2 border-slate-100 pb-3">
+        <h3 class="font-fredoka text-xl font-bold text-slate-800">📋 Identitas Modul / RPP</h3>
+        <button onclick="toggleRppModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-rose-100 text-slate-600 hover:text-rose-600 font-bold">✕</button>
+      </div>
+      <div class="space-y-2 text-sm text-slate-700">
+        <p><b>Guru Pengampu / Penyusun:</b> Ni Putu Eka Partiwi, S.Pt</p>
+        <p><b>Satuan Pendidikan:</b> SD Negeri 1 Pupuan Sawah</p>
+        <p><b>Fase / Kelas:</b> Fase B / Kelas III / Semester 1</p>
+        <p><b>Tahun Pelajaran:</b> 2027–2028</p>
+        <p><b>Mata Pelajaran:</b> Bahasa Inggris</p>
+        <p><b>Materi / Tema:</b> Chapter 4: My Body — A. Parts of Body (Pertemuan 15)</p>
+        <p><b>Alokasi Waktu:</b> 2 JP (2 x 35 Menit)</p>
+        <p><b>7 Kosakata Inti:</b> head, eyes, ears, nose, mouth, hands, legs</p>
+      </div>
+      <div class="pt-2 text-right">
+        <button onclick="toggleRppModal()" class="btn-3d bg-royalBlue text-white font-fredoka font-bold px-5 py-2 rounded-xl text-sm">
+          Tutup
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- JavaScript Interaktif Lengkap -->
+  <script>
+    // =========================================================
+    // 1. DATA MATERI UTAMA SESUAI RPP PERTEMUAN 15
+    // =========================================================
+    const BODY_PARTS = [
+      {
+        id: 1,
+        word: 'head',
+        meaning: 'kepala',
+        instruction: 'Touch your head.',
+        instructionId: 'Sentuh kepalamu.',
+        emoji: '🧒',
+        color: 'blue',
+        bgHex: 'bg-blue-50',
+        borderHex: 'border-blue-300',
+        badgeHex: 'bg-blue-500',
+        svgIcon: `<svg viewBox="0 0 80 80" class="w-16 h-16 mx-auto"><circle cx="40" cy="42" r="24" fill="#F8C291"/><path d="M16,40 C15,18 32,12 42,14 C55,15 65,24 64,40 C58,30 48,28 40,32 C32,28 22,30 16,40 Z" fill="#3B2F2F"/><circle cx="32" cy="42" r="3" fill="#3B2F2F"/><circle cx="48" cy="42" r="3" fill="#3B2F2F"/><path d="M33,52 Q40,58 47,52" stroke="#C92A2A" stroke-width="3" stroke-linecap="round" fill="none"/></svg>`
+      },
+      {
+        id: 2,
+        word: 'eyes',
+        meaning: 'mata',
+        instruction: 'Point to your eyes.',
+        instructionId: 'Tunjuk matamu.',
+        emoji: '👀',
+        color: 'green',
+        bgHex: 'bg-emerald-50',
+        borderHex: 'border-emerald-300',
+        badgeHex: 'bg-emerald-500',
+        svgIcon: `<svg viewBox="0 0 80 80" class="w-16 h-16 mx-auto"><ellipse cx="25" cy="40" rx="13" ry="10" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.5"/><circle cx="25" cy="40" r="6" fill="#3B2F2F"/><circle cx="27" cy="38" r="2" fill="#FFFFFF"/><ellipse cx="55" cy="40" rx="13" ry="10" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.5"/><circle cx="55" cy="40" r="6" fill="#3B2F2F"/><circle cx="57" cy="38" r="2" fill="#FFFFFF"/></svg>`
+      },
+      {
+        id: 3,
+        word: 'ears',
+        meaning: 'telinga',
+        instruction: 'Point to your ears.',
+        instructionId: 'Tunjuk telingamu.',
+        emoji: '👂',
+        color: 'purple',
+        bgHex: 'bg-purple-50',
+        borderHex: 'border-purple-300',
+        badgeHex: 'bg-purple-500',
+        svgIcon: `<svg viewBox="0 0 80 80" class="w-16 h-16 mx-auto"><path d="M32,20 C48,14 58,28 54,46 C51,58 42,64 34,60 C28,57 28,50 33,48" fill="#F8C291" stroke="#D9824B" stroke-width="3" stroke-linecap="round"/><path d="M36,30 C44,28 47,36 43,45" fill="none" stroke="#D9824B" stroke-width="2.5" stroke-linecap="round"/></svg>`
+      },
+      {
+        id: 4,
+        word: 'nose',
+        meaning: 'hidung',
+        instruction: 'Touch your nose.',
+        instructionId: 'Sentuh hidungmu.',
+        emoji: '👃',
+        color: 'orange',
+        bgHex: 'bg-orange-50',
+        borderHex: 'border-orange-300',
+        badgeHex: 'bg-orange-500',
+        svgIcon: `<svg viewBox="0 0 80 80" class="w-16 h-16 mx-auto"><path d="M40,20 L33,48 Q30,56 42,56 Q52,56 48,48" fill="#F8C291" stroke="#D9824B" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+      },
+      {
+        id: 5,
+        word: 'mouth',
+        meaning: 'mulut',
+        instruction: 'Point to your mouth.',
+        instructionId: 'Tunjuk mulutmu.',
+        emoji: '👄',
+        color: 'red',
+        bgHex: 'bg-rose-50',
+        borderHex: 'border-rose-300',
+        badgeHex: 'bg-rose-500',
+        svgIcon: `<svg viewBox="0 0 80 80" class="w-16 h-16 mx-auto"><path d="M18,36 Q40,62 62,36 Z" fill="#DC2626" stroke="#991B1B" stroke-width="2.5" stroke-linejoin="round"/><path d="M26,45 Q40,54 54,45" fill="#FCA5A5"/></svg>`
+      },
+      {
+        id: 6,
+        word: 'hands',
+        meaning: 'tangan',
+        instruction: 'Raise your hands.',
+        instructionId: 'Angkat tanganmu.',
+        emoji: '🙌',
+        color: 'teal',
+        bgHex: 'bg-teal-50',
+        borderHex: 'border-teal-300',
+        badgeHex: 'bg-teal-500',
+        svgIcon: `<svg viewBox="0 0 80 80" class="w-16 h-16 mx-auto"><path d="M28,62 L28,42 L18,34 Q15,31 19,28 Q22,26 26,31 L30,36 L30,18 Q30,14 34,14 Q37,14 37,18 L37,33 L40,15 Q40,11 44,11 Q47,11 47,15 L47,33 L50,18 Q50,14 54,14 Q57,14 57,18 L55,36 L60,24 Q62,21 65,23 Q67,25 65,29 L56,48 L54,62 Z" fill="#F8C291" stroke="#D9824B" stroke-width="2"/></svg>`
+      },
+      {
+        id: 7,
+        word: 'legs',
+        meaning: 'kaki',
+        instruction: 'Point to your legs.',
+        instructionId: 'Tunjuk kakimu.',
+        emoji: '🦵',
+        color: 'yellow',
+        bgHex: 'bg-amber-50',
+        borderHex: 'border-amber-300',
+        badgeHex: 'bg-amber-500',
+        svgIcon: `<svg viewBox="0 0 80 80" class="w-16 h-16 mx-auto"><path d="M24,15 L36,15 L36,56 L22,62 Q16,64 17,58 L24,52 Z" fill="#F8C291" stroke="#D9824B" stroke-width="2"/><path d="M44,15 L56,15 L56,52 L63,58 Q64,64 58,62 L44,56 Z" fill="#F8C291" stroke="#D9824B" stroke-width="2"/></svg>`
+      }
+    ];
+
+    let currentPartIndex = 0;
+
+    // =========================================================
+    // 2. AUDIO ENGINE (WEB AUDIO API & WEB SPEECH API)
+    // =========================================================
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let audioCtx = null;
+
+    function playSoundEffect(type) {
+      try {
+        if (!audioCtx) audioCtx = new AudioCtx();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        const now = audioCtx.currentTime;
+        if (type === 'pop') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(780, now + 0.08);
+          gain.gain.setValueAtTime(0.15, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+          osc.start(now);
+          osc.stop(now + 0.08);
+        } else if (type === 'correct') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(523.25, now); // C5
+          osc.frequency.setValueAtTime(659.25, now + 0.1); // E5
+          osc.frequency.setValueAtTime(783.99, now + 0.2); // G5
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+          osc.start(now);
+          osc.stop(now + 0.35);
+        } else if (type === 'wrong') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.linearRampToValueAtTime(160, now + 0.25);
+          gain.gain.setValueAtTime(0.15, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+          osc.start(now);
+          osc.stop(now + 0.25);
+        }
+      } catch (e) {
+        // Abaikan jika browser membatasi audio sebelum interaksi
+      }
+    }
+
+    function speakText(text, rate = 0.9) {
+      try {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const utterance = new SpeechSynthesisUtterance(text);
+          utterance.lang = 'en-US';
+          utterance.rate = rate;
+          utterance.pitch = 1.08; // Sedikit ceria untuk anak SD
+          window.speechSynthesis.speak(utterance);
+        } else {
+          showToast('Info Audio', 'Browser tidak mendukung suara otomatis, bacakan bersama guru ya!', '🔊');
+        }
+      } catch (err) {
+        console.warn(err);
+      }
+    }
+
+    function showToast(title, msg, icon = '🌟') {
+      const box = document.getElementById('toast-box');
+      document.getElementById('toast-title').textContent = title;
+      document.getElementById('toast-msg').textContent = msg;
+      document.getElementById('toast-icon').textContent = icon;
+
+      box.classList.remove('translate-x-full', 'opacity-0');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        box.classList.add('translate-x-full', 'opacity-0');
+      }, 3000);
+    }
+
+    // =========================================================
+    // 3. NAVIGASI TAB & MODAL
+    // =========================================================
+    function switchTab(tabId) {
+      playSoundEffect('pop');
+      document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+      document.getElementById(`sec-${tabId}`).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.remove('bg-royalBlue', 'text-white', 'shadow-md');
+        btn.classList.add('bg-sky-50', 'text-slate-700');
+      });
+
+      const activeBtn = document.getElementById(`tab-${tabId}`);
+      if (activeBtn) {
+        activeBtn.classList.remove('bg-sky-50', 'text-slate-700');
+        activeBtn.classList.add('bg-royalBlue', 'text-white', 'shadow-md');
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleRppModal() {
+      const modal = document.getElementById('rpp-modal');
+      modal.classList.toggle('hidden');
+    }
+
+    // =========================================================
+    // 4. LOGIKA BERANDA / APERSEPSI
+    // =========================================================
+    function answerApersepsi(qNum, feedbackText) {
+      playSoundEffect('correct');
+      const el = document.getElementById(`ans-ap-${qNum}`);
+      el.textContent = `✨ ${feedbackText}`;
+      el.classList.remove('hidden');
+      speakText(feedbackText.split('(')[0]);
+    }
+
+    // =========================================================
+    // 5. LOGIKA MATERI (EKSPLORASI & FLASHCARDS)
+    // =========================================================
+    function initMateriSection() {
+      // Tombol Cepat 1-7
+      const quickContainer = document.getElementById('quick-vocab-buttons');
+      quickContainer.innerHTML = BODY_PARTS.map(item => `
+        <button onclick="selectBodyPart(${item.id})" id="qbtn-${item.id}" class="py-2 px-2 rounded-xl font-fredoka font-bold text-xs sm:text-sm border-2 transition ${item.id === 1 ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-slate-700 border-slate-200 hover:border-blue-400'}">
+          #${item.id} ${item.word}
+        </button>
+      `).join('');
+
+      // Flashcards Grid
+      const fcGrid = document.getElementById('flashcards-grid');
+      fcGrid.innerHTML = BODY_PARTS.map(item => `
+        <div onclick="playFlashcard(${item.id})" class="card-bouncy cursor-pointer ${item.bgHex} border-4 ${item.borderHex} rounded-3xl p-4 text-center flex flex-col justify-between shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="${item.badgeHex} text-white font-fredoka font-bold text-xs w-7 h-7 rounded-full flex items-center justify-center">
+              ${item.id}
+            </span>
+            <span class="bg-white/80 text-slate-700 text-xs font-bold px-2.5 py-1 rounded-full">
+              <i class="fa-solid fa-volume-high text-royalBlue"></i> Klik
+            </span>
+          </div>
+          <div class="my-3">
+            ${item.svgIcon}
+          </div>
+          <div>
+            <h4 class="font-fredoka text-2xl font-extrabold text-slate-800">${item.word}</h4>
+            <p class="text-sm font-bold text-slate-600">(${item.meaning})</p>
+            <p class="mt-2 text-xs font-semibold bg-white/80 rounded-xl py-1.5 px-2 text-slate-700">
+              "${item.instruction}"
+            </p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function selectBodyPart(id, autoSpeak = true) {
+      const idx = BODY_PARTS.findIndex(p => p.id === id);
+      if (idx === -1) return;
+      currentPartIndex = idx;
+      const part = BODY_PARTS[idx];
+
+      // Update Pin SVG
+      document.querySelectorAll('.body-pin').forEach(p => p.classList.remove('active-pin'));
+      const activePin = document.getElementById(`pin-${id}`);
+      if (activePin) activePin.classList.add('active-pin');
+
+      // Update tombol cepat
+      BODY_PARTS.forEach(p => {
+        const b = document.getElementById(`qbtn-${p.id}`);
+        if (b) {
+          if (p.id === id) {
+            b.className = 'py-2 px-2 rounded-xl font-fredoka font-bold text-xs sm:text-sm border-2 transition bg-blue-600 text-white border-blue-600 shadow';
+          } else {
+            b.className = 'py-2 px-2 rounded-xl font-fredoka font-bold text-xs sm:text-sm border-2 transition bg-white text-slate-700 border-slate-200 hover:border-blue-400';
+          }
+        }
+      });
+
+      // Update Detail Card
+      document.getElementById('detail-badge').textContent = `Nomor #${part.id}`;
+      document.getElementById('detail-emoji').textContent = part.emoji;
+      document.getElementById('detail-word').textContent = part.word;
+      document.getElementById('detail-meaning').textContent = `Artinya: ${part.meaning.charAt(0).toUpperCase() + part.meaning.slice(1)}`;
+      document.getElementById('detail-instruction').textContent = `"${part.instruction}"`;
+      document.getElementById('detail-instruction-id').textContent = `(${part.instructionId})`;
+
+      if (autoSpeak) {
+        playSoundEffect('pop');
+        speakText(`${part.word}. ${part.instruction}`);
+      }
+    }
+
+    function speakCurrentWord() {
+      const part = BODY_PARTS[currentPartIndex];
+      speakText(part.word, 0.85);
+    }
+
+    function speakCurrentInstruction() {
+      const part = BODY_PARTS[currentPartIndex];
+      speakText(part.instruction, 0.9);
+    }
+
+    function playFlashcard(id) {
+      const part = BODY_PARTS.find(p => p.id === id);
+      if (!part) return;
+      playSoundEffect('pop');
+      speakText(`${part.word}. ${part.instruction}`);
+      showToast(`${part.word.toUpperCase()} (${part.meaning})`, part.instruction, part.emoji);
+    }
+
+    function playAllVocabulary() {
+      showToast('Putar Otomatis', 'Memutar 7 kosakata bagian tubuh secara berurutan...', '🔊');
+      let i = 0;
+      function nextItem() {
+        if (i >= BODY_PARTS.length) return;
+        selectBodyPart(BODY_PARTS[i].id, true);
+        i++;
+        setTimeout(nextItem, 2600);
+      }
+      nextItem();
+    }
+
+    // =========================================================
+    // 6. LOGIKA QUIZ & LKPD DIGITAL "LABEL THE BODY"
+    // =========================================================
+    let activeLkpdInputId = 1;
+
+    function switchQuizMode(mode) {
+      playSoundEffect('pop');
+      const lkpdDiv = document.getElementById('quiz-mode-lkpd');
+      const mcqDiv = document.getElementById('quiz-mode-mcq');
+      const btnLkpd = document.getElementById('btn-mode-lkpd');
+      const btnMcq = document.getElementById('btn-mode-mcq');
+
+      if (mode === 'lkpd') {
+        lkpdDiv.classList.remove('hidden');
+        mcqDiv.classList.add('hidden');
+        btnLkpd.className = 'flex-1 sm:flex-initial px-4 py-2.5 rounded-2xl font-fredoka font-bold text-sm bg-purple-600 text-white shadow';
+        btnMcq.className = 'flex-1 sm:flex-initial px-4 py-2.5 rounded-2xl font-fredoka font-bold text-sm bg-purple-100 text-purple-800 hover:bg-purple-200';
+      } else {
+        lkpdDiv.classList.add('hidden');
+        mcqDiv.classList.remove('hidden');
+        btnMcq.className = 'flex-1 sm:flex-initial px-4 py-2.5 rounded-2xl font-fredoka font-bold text-sm bg-purple-600 text-white shadow';
+        btnLkpd.className = 'flex-1 sm:flex-initial px-4 py-2.5 rounded-2xl font-fredoka font-bold text-sm bg-purple-100 text-purple-800 hover:bg-purple-200';
+      }
+    }
+
+    function initLkpdSection() {
+      // Acak urutan Word Bank
+      const shuffledWords = [...BODY_PARTS].sort(() => Math.random() - 0.5);
+      const wbList = document.getElementById('word-bank-list');
+      wbList.innerHTML = shuffledWords.map(item => `
+        <button type="button" onclick="fillFromWordBank('${item.word}')" class="btn-3d bg-white hover:bg-amber-200 border-2 border-amber-400 text-slate-800 font-fredoka font-bold text-sm sm:text-base px-4 py-1.5 rounded-xl">
+          ${item.word}
+        </button>
+      `).join('');
+
+      // Buat 7 baris input LKPD
+      const container = document.getElementById('lkpd-inputs-container');
+      container.innerHTML = BODY_PARTS.map(item => `
+        <div onclick="setActiveLkpdRow(${item.id})" id="lkpd-row-${item.id}" class="flex items-center gap-3 p-2.5 rounded-2xl border-2 transition cursor-pointer ${item.id === 1 ? 'border-royalBlue bg-blue-50/70' : 'border-slate-200 bg-slate-50'}">
+          <div class="w-10 h-10 rounded-xl ${item.badgeHex} text-white font-fredoka font-bold text-lg flex items-center justify-center shrink-0">
+            ${item.id}
+          </div>
+          <input type="text" id="lkpd-input-${item.id}" onfocus="setActiveLkpdRow(${item.id})" placeholder="Ketik atau klik Word Bank..." autocomplete="off" class="w-full bg-white border-2 border-slate-300 focus:border-royalBlue rounded-xl px-3.5 py-2 font-fredoka font-bold text-base text-slate-800 outline-none lowercase">
+          <span id="lkpd-status-${item.id}" class="text-xl w-8 text-center shrink-0"></span>
+        </div>
+      `).join('');
+    }
+
+    function setActiveLkpdRow(id) {
+      activeLkpdInputId = id;
+      BODY_PARTS.forEach(item => {
+        const row = document.getElementById(`lkpd-row-${item.id}`);
+        if (item.id === id) {
+          row.classList.remove('border-slate-200', 'bg-slate-50');
+          row.classList.add('border-royalBlue', 'bg-blue-50/70');
+        } else {
+          row.classList.remove('border-royalBlue', 'bg-blue-50/70');
+          row.classList.add('border-slate-200', 'bg-slate-50');
+        }
+      });
+    }
+
+    function fillFromWordBank(word) {
+      playSoundEffect('pop');
+      const input = document.getElementById(`lkpd-input-${activeLkpdInputId}`);
+      if (input) {
+        input.value = word;
+        speakText(word);
+        // Otomatis pindah ke nomor berikutnya jika belum nomor 7
+        if (activeLkpdInputId < 7) {
+          setActiveLkpdRow(activeLkpdInputId + 1);
+        }
+      }
+    }
+
+    function checkLkpdWork() {
+      let score = 0;
+      BODY_PARTS.forEach(item => {
+        const input = document.getElementById(`lkpd-input-${item.id}`);
+        const status = document.getElementById(`lkpd-status-${item.id}`);
+        const userVal = input.value.trim().toLowerCase();
+
+        if (userVal === item.word) {
+          score++;
+          status.textContent = '✅';
+          input.classList.remove('border-rose-400', 'bg-rose-50');
+          input.classList.add('border-emerald-500', 'bg-emerald-50');
+        } else {
+          status.textContent = '❌';
+          input.classList.remove('border-emerald-500', 'bg-emerald-50');
+          input.classList.add('border-rose-400', 'bg-rose-50');
+        }
+      });
+
+      const resBox = document.getElementById('lkpd-result-box');
+      resBox.classList.remove('hidden');
+      document.getElementById('lkpd-score-text').textContent = `Skor LKPD Kamu: ${score} / 7`;
+
+      const studentName = document.getElementById('lkpd-student-name').value.trim() || 'Hebat';
+      if (score === 7) {
+        playSoundEffect('correct');
+        document.getElementById('lkpd-feedback-text').textContent = `Sempurna, ${studentName}! Semua 7 label bagian tubuh ditulis dengan ejaan yang tepat!`;
+        document.getElementById('lkpd-stars').textContent = '⭐⭐⭐';
+        if (typeof confetti === 'function') confetti({ particleCount: 70, spread: 65, origin: { y: 0.6 } });
+      } else if (score >= 4) {
+        playSoundEffect('correct');
+        document.getElementById('lkpd-feedback-text').textContent = `Bagus sekali, ${studentName}! Periksa kembali kotak bertanda ❌ ya.`;
+        document.getElementById('lkpd-stars').textContent = '⭐⭐';
+      } else {
+        playSoundEffect('wrong');
+        document.getElementById('lkpd-feedback-text').textContent = `Ayo coba lagi, ${studentName}! Gunakan Word Bank di atas untuk membantu.`;
+        document.getElementById('lkpd-stars').textContent = '⭐';
+      }
+    }
+
+    function showLkpdKey() {
+      BODY_PARTS.forEach(item => {
+        const input = document.getElementById(`lkpd-input-${item.id}`);
+        const status = document.getElementById(`lkpd-status-${item.id}`);
+        input.value = item.word;
+        status.textContent = '🔑';
+        input.classList.remove('border-rose-400', 'bg-rose-50');
+        input.classList.add('border-sky-400', 'bg-sky-50');
+      });
+      showToast('Kunci Jawaban', 'Kunci jawaban LKPD nomor 1–7 ditampilkan.', '🔑');
+    }
+
+    function resetLkpd() {
+      BODY_PARTS.forEach(item => {
+        const input = document.getElementById(`lkpd-input-${item.id}`);
+        const status = document.getElementById(`lkpd-status-${item.id}`);
+        input.value = '';
+        status.textContent = '';
+        input.className = 'w-full bg-white border-2 border-slate-300 focus:border-royalBlue rounded-xl px-3.5 py-2 font-fredoka font-bold text-base text-slate-800 outline-none lowercase';
+      });
+      document.getElementById('lkpd-result-box').classList.add('hidden');
+      setActiveLkpdRow(1);
+    }
+
+    // --- Kuis Pilihan Ganda (7 Soal) ---
+    const MCQ_QUESTIONS = [
+      {
+        visual: '🧒',
+        prompt: 'What is "kepala" in English?',
+        audio: 'What is kepala in English?',
+        options: ['head', 'hands', 'legs', 'nose'],
+        answer: 'head'
+      },
+      {
+        visual: '👀',
+        prompt: 'We see with our ... (Kita melihat dengan ...)',
+        audio: 'We see with our ...',
+        options: ['ears', 'eyes', 'mouth', 'head'],
+        answer: 'eyes'
+      },
+      {
+        visual: '👂',
+        prompt: 'Instruction: "Point to your ears!" Arti kata "ears" adalah ...',
+        audio: 'Point to your ears!',
+        options: ['hidung', 'mulut', 'telinga', 'kaki'],
+        answer: 'telinga'
+      },
+      {
+        visual: '👃',
+        prompt: 'Touch your ... (Sentuh hidungmu)',
+        audio: 'Touch your nose.',
+        options: ['mouth', 'nose', 'eyes', 'hands'],
+        answer: 'nose'
+      },
+      {
+        visual: '👄',
+        prompt: 'Which word means "mulut"?',
+        audio: 'Which word means mulut?',
+        options: ['mouth', 'head', 'legs', 'ears'],
+        answer: 'mouth'
+      },
+      {
+        visual: '🙌',
+        prompt: 'Instruction: "Raise your hands!" Gambar yang tepat adalah ...',
+        audio: 'Raise your hands!',
+        options: ['hands (tangan)', 'legs (kaki)', 'eyes (mata)', 'nose (hidung)'],
+        answer: 'hands (tangan)'
+      },
+      {
+        visual: '🏃',
+        prompt: 'We use our ... to run! (Kita menggunakan ... untuk berlari!)',
+        audio: 'We use our legs to run!',
+        options: ['ears', 'mouth', 'legs', 'nose'],
+        answer: 'legs'
+      }
+    ];
+
+    let mcqIndex = 0;
+    let mcqScore = 0;
+    let mcqAnswered = false;
+
+    function initMcqQuiz() {
+      mcqIndex = 0;
+      mcqScore = 0;
+      document.getElementById('mcq-question-card').classList.remove('hidden');
+      document.getElementById('mcq-final-card').classList.add('hidden');
+      renderMcqQuestion();
+    }
+
+    function renderMcqQuestion() {
+      mcqAnswered = false;
+      const q = MCQ_QUESTIONS[mcqIndex];
+      document.getElementById('mcq-progress-label').textContent = `Soal ${mcqIndex + 1} dari ${MCQ_QUESTIONS.length}`;
+      document.getElementById('mcq-score-badge').textContent = `Skor: ${mcqScore}`;
+      document.getElementById('mcq-progress-bar').style.width = `${((mcqIndex + 1) / MCQ_QUESTIONS.length) * 100}%`;
+
+      document.getElementById('mcq-visual').textContent = q.visual;
+      document.getElementById('mcq-question-text').textContent = q.prompt;
+      document.getElementById('mcq-feedback').classList.add('hidden');
+      document.getElementById('mcq-next-btn').classList.add('hidden');
+
+      const optDiv = document.getElementById('mcq-options');
+      optDiv.innerHTML = q.options.map(opt => `
+        <button onclick="selectMcqOption(this, '${opt}')" class="mcq-opt-btn btn-3d bg-white hover:bg-sky-100 border-2 border-sky-300 text-slate-800 font-fredoka font-bold text-lg py-3.5 px-4 rounded-2xl transition">
+          ${opt}
+        </button>
+      `).join('');
+    }
+
+    function speakMcqPrompt() {
+      speakText(MCQ_QUESTIONS[mcqIndex].audio);
+    }
+
+    function selectMcqOption(btnEl, selected) {
+      if (mcqAnswered) return;
+      mcqAnswered = true;
+
+      const q = MCQ_QUESTIONS[mcqIndex];
+      const fb = document.getElementById('mcq-feedback');
+      const allBtns = document.querySelectorAll('.mcq-opt-btn');
+
+      allBtns.forEach(b => {
+        b.disabled = true;
+        if (b.textContent.trim() === q.answer) {
+          b.classList.remove('bg-white', 'border-sky-300');
+          b.classList.add('bg-emerald-500', 'text-white', 'border-emerald-600');
+        }
+      });
+
+      if (selected === q.answer) {
+        mcqScore++;
+        playSoundEffect('correct');
+        speakText('Great job!');
+        fb.textContent = `🎉 Benar sekali! Jawabannya adalah "${q.answer}".`;
+        fb.className = 'p-3.5 rounded-2xl font-bold text-sm bg-emerald-100 text-emerald-800';
+      } else {
+        playSoundEffect('wrong');
+        btnEl.classList.remove('bg-white', 'border-sky-300');
+        btnEl.classList.add('bg-rose-500', 'text-white', 'border-rose-600');
+        fb.textContent = `😊 Belum tepat. Jawaban yang benar adalah "${q.answer}".`;
+        fb.className = 'p-3.5 rounded-2xl font-bold text-sm bg-rose-100 text-rose-800';
+      }
+
+      document.getElementById('mcq-score-badge').textContent = `Skor: ${mcqScore}`;
+      fb.classList.remove('hidden');
+      document.getElementById('mcq-next-btn').classList.remove('hidden');
+    }
+
+    function nextMcqQuestion() {
+      mcqIndex++;
+      if (mcqIndex < MCQ_QUESTIONS.length) {
+        renderMcqQuestion();
+      } else {
+        document.getElementById('mcq-question-card').classList.add('hidden');
+        const finalCard = document.getElementById('mcq-final-card');
+        finalCard.classList.remove('hidden');
+        document.getElementById('mcq-final-score').textContent = `${mcqScore} / ${MCQ_QUESTIONS.length} Benar`;
+        document.getElementById('mcq-final-msg').textContent = mcqScore >= 5
+          ? 'Hebat! Kamu sudah sangat mengenal 7 kosakata bagian tubuh!'
+          : 'Bagus! Ayo terus berlatih mengucapkan 7 bagian tubuh bersama teman.';
+        if (mcqScore >= 5 && typeof confetti === 'function') {
+          confetti({ particleCount: 80, spread: 70, origin: { y: 0.6 } });
+        }
+      }
+    }
+
+    // =========================================================
+    // 7. LOGIKA GAME EDUKASI (PAIR WORD MATCH & TOUCH AND SAY)
+    // =========================================================
+    function switchGameMode(mode) {
+      playSoundEffect('pop');
+      const memDiv = document.getElementById('game-mode-memory');
+      const simDiv = document.getElementById('game-mode-simon');
+      const btnMem = document.getElementById('btn-game-memory');
+      const btnSim = document.getElementById('btn-game-simon');
+
+      if (mode === 'memory') {
+        memDiv.classList.remove('hidden');
+        simDiv.classList.add('hidden');
+        btnMem.className = 'px-4 py-2.5 rounded-2xl font-fredoka font-bold text-sm bg-rose-500 text-white shadow';
+        btnSim.className = 'px-4 py-2.5 rounded-2xl font-fredoka font-bold text-sm bg-rose-100 text-rose-800 hover:bg-rose-200';
+      } else {
+        memDiv.classList.add('hidden');
+        simDiv.classList.remove('hidden');
+        btnSim.className = 'px-4 py-2.5 rounded-2xl font-fredoka font-bold text-sm bg-rose-500 text-white shadow';
+        btnMem.className = 'px-4 py-2.5 rounded-2xl font-fredoka font-bold text-sm bg-rose-100 text-rose-800 hover:bg-rose-200';
+      }
+    }
+
+    // --- Game 1: Pair Word Match (Memory Card) ---
+    let memoryCards = [];
+    let flippedCards = [];
+    let matchedCount = 0;
+    let movesCount = 0;
+    let lockBoard = false;
+
+    function initMemoryGame() {
+      matchedCount = 0;
+      movesCount = 0;
+      flippedCards = [];
+      lockBoard = false;
+      document.getElementById('mem-moves').textContent = '0';
+      document.getElementById('mem-matches').textContent = '0';
+      document.getElementById('memory-win-banner').classList.add('hidden');
+
+      // Buat 14 kartu: 7 kartu KATA + 7 kartu GAMBAR
+      const deck = [];
+      BODY_PARTS.forEach(part => {
+        deck.push({ pairId: part.id, type: 'word', word: part.word, label: part.word.toUpperCase() });
+        deck.push({ pairId: part.id, type: 'image', word: part.word, svg: part.svgIcon, meaning: part.meaning });
+      });
+
+      memoryCards = deck.sort(() => Math.random() - 0.5);
+      const grid = document.getElementById('memory-grid');
+      grid.innerHTML = memoryCards.map((card, index) => `
+        <div onclick="flipMemoryCard(${index})" id="mcard-${index}" class="memory-card h-28 sm:h-32 cursor-pointer select-none">
+          <div class="memory-inner relative w-full h-full">
+            <!-- Sisi Tertutup -->
+            <div class="memory-front absolute inset-0 bg-gradient-to-br from-sky-400 to-blue-600 rounded-2xl border-4 border-white shadow-md flex flex-col items-center justify-center text-white">
+              <span class="text-2xl sm:text-3xl">❓</span>
+              <span class="font-fredoka text-xs font-bold mt-1">My Body</span>
+            </div>
+            <!-- Sisi Terbuka -->
+            <div class="memory-back absolute inset-0 bg-white rounded-2xl border-4 ${card.type === 'word' ? 'border-amber-400 bg-amber-50' : 'border-emerald-400 bg-emerald-50'} shadow-md flex flex-col items-center justify-center p-2 text-center">
+              ${card.type === 'word'
+                ? `<span class="text-[10px] font-extrabold text-amber-700 uppercase">Kata</span><span class="font-fredoka text-base sm:text-xl font-extrabold text-slate-800">${card.label}</span>`
+                : `<div class="scale-75 -my-2">${card.svg}</div><span class="text-[11px] font-bold text-emerald-800">${card.meaning}</span>`
+              }
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function flipMemoryCard(index) {
+      if (lockBoard) return;
+      const cardEl = document.getElementById(`mcard-${index}`);
+      if (cardEl.classList.contains('flipped') || cardEl.classList.contains('matched')) return;
+
+      playSoundEffect('pop');
+      cardEl.classList.add('flipped');
+      const cardData = memoryCards[index];
+      if (cardData.type === 'word') speakText(cardData.word);
+
+      flippedCards.push({ index, data: cardData });
+
+      if (flippedCards.length === 2) {
+        movesCount++;
+        document.getElementById('mem-moves').textContent = movesCount;
+        checkMemoryMatch();
+      }
+    }
+
+    function checkMemoryMatch() {
+      lockBoard = true;
+      const [first, second] = flippedCards;
+
+      if (first.data.pairId === second.data.pairId && first.data.type !== second.data.type) {
+        // Cocok!
+        playSoundEffect('correct');
+        speakText(first.data.word);
+        document.getElementById(`mcard-${first.index}`).classList.add('matched');
+        document.getElementById(`mcard-${second.index}`).classList.add('matched');
+        matchedCount++;
+        document.getElementById('mem-matches').textContent = matchedCount;
+        flippedCards = [];
+        lockBoard = false;
+
+        if (matchedCount === 7) {
+          document.getElementById('memory-win-banner').classList.remove('hidden');
+          document.getElementById('memory-win-stats').textContent = `Kamu mencocokkan semua 7 pasang kartu dalam ${movesCount} langkah!`;
+          if (typeof confetti === 'function') confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
+        }
+      } else {
+        // Tidak cocok
+        setTimeout(() => {
+          document.getElementById(`mcard-${first.index}`).classList.remove('flipped');
+          document.getElementById(`mcard-${second.index}`).classList.remove('flipped');
+          flippedCards = [];
+          lockBoard = false;
+        }, 900);
+      }
+    }
+
+    // --- Game 2: Touch & Say Challenge (TPR Speed Game) ---
+    let simonActive = false;
+    let simonScore = 0;
+    let simonTimeLeft = 30;
+    let simonTarget = null;
+    let simonInterval = null;
+
+    function startSimonGame() {
+      simonActive = true;
+      simonScore = 0;
+      simonTimeLeft = 30;
+      document.getElementById('simon-score').textContent = '0';
+      document.getElementById('simon-timer').textContent = '30';
+      document.getElementById('simon-start-btn').classList.add('hidden');
+      document.getElementById('simon-repeat-btn').classList.remove('hidden');
+      document.getElementById('simon-feedback-banner').classList.add('hidden');
+
+      nextSimonPrompt();
+
+      clearInterval(simonInterval);
+      simonInterval = setInterval(() => {
+        simonTimeLeft--;
+        document.getElementById('simon-timer').textContent = simonTimeLeft;
+        if (simonTimeLeft <= 0) {
+          endSimonGame();
+        }
+      }, 1000);
+    }
+
+    function nextSimonPrompt() {
+      const randomPart = BODY_PARTS[Math.floor(Math.random() * BODY_PARTS.length)];
+      simonTarget = randomPart;
+      document.getElementById('simon-instruction-text').textContent = `"${randomPart.instruction}"`;
+      speakText(randomPart.instruction);
+    }
+
+    function repeatSimonInstruction() {
+      if (simonTarget) speakText(simonTarget.instruction);
+    }
+
+    function handleSimonClick(clickedWord) {
+      if (!simonActive || !simonTarget) {
+        showToast('Info Game', 'Klik tombol "Mulai Tantangan" terlebih dahulu ya!', '🎮');
+        return;
+      }
+
+      const fb = document.getElementById('simon-feedback-banner');
+      fb.classList.remove('hidden');
+
+      if (clickedWord === simonTarget.word) {
+        simonScore += 10;
+        document.getElementById('simon-score').textContent = simonScore;
+        playSoundEffect('correct');
+        fb.textContent = `✅ Tepat sekali! Itu adalah ${simonTarget.word.toUpperCase()} (${simonTarget.meaning})! +10 Poin`;
+        fb.className = 'rounded-2xl p-4 text-center font-fredoka font-bold text-base bg-emerald-100 text-emerald-800';
+        nextSimonPrompt();
+      } else {
+        playSoundEffect('wrong');
+        fb.textContent = `❌ Ups! Itu bukan ${simonTarget.word}. Coba lagi!`;
+        fb.className = 'rounded-2xl p-4 text-center font-fredoka font-bold text-base bg-rose-100 text-rose-800';
+      }
+    }
+
+    function endSimonGame() {
+      simonActive = false;
+      clearInterval(simonInterval);
+      document.getElementById('simon-instruction-text').textContent = `⏰ Waktu Habis! Skor Akhir: ${simonScore} Poin`;
+      document.getElementById('simon-start-btn').textContent = '🔄 Main Lagi';
+      document.getElementById('simon-start-btn').classList.remove('hidden');
+      document.getElementById('simon-repeat-btn').classList.add('hidden');
+      playSoundEffect('correct');
+      if (simonScore >= 40 && typeof confetti === 'function') {
+        confetti({ particleCount: 75, spread: 60, origin: { y: 0.6 } });
+      }
+    }
+
+    // =========================================================
+    // 8. LOGIKA EXIT TICKET & SERTIFIKAT APRESIASI
+    // =========================================================
+    function submitExitTicket(e) {
+      e.preventDefault();
+      const name = document.getElementById('et-name').value.trim();
+      const word = document.getElementById('et-word').value.trim();
+      const moodEl = document.querySelector('input[name="et-mood"]:checked');
+      const mood = moodEl ? moodEl.value : '😊 Bisa sendiri';
+
+      if (!name || !word) return;
+
+      playSoundEffect('correct');
+      speakText(`Congratulations ${name}! ${word}.`);
+
+      document.getElementById('cert-name').textContent = name;
+      document.getElementById('cert-word').textContent = word;
+      document.getElementById('cert-mood').textContent = `Status Belajar: ${mood}`;
+
+      const cert = document.getElementById('badge-certificate');
+      cert.classList.remove('hidden');
+      cert.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+      if (typeof confetti === 'function') {
+        confetti({ particleCount: 90, spread: 75, origin: { y: 0.6 } });
+      }
+    }
+
+    // =========================================================
+    // 9. INISIALISASI SAAT HALAMAN DIMUAT
+    // =========================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      initMateriSection();
+      selectBodyPart(1, false);
+      initLkpdSection();
+      initMcqQuiz();
+      initMemoryGame();
+    });
+  </script>
+</body>
+</html>
